@@ -21,6 +21,9 @@ Changelog
 - Methods of the interfaces are declared without the `public` keyword (Nette coding standard); this does not
   affect implementations.
 - The `kdyby.console.command` tag of the generate command is removed.
+- An invalid entry in `files` / `watchFiles` (neither a path nor `{files, in|from}`) throws `CompilationException`
+  instead of being silently ignored.
+- A filter that does not return a string throws `CompilationException` naming the filter, instead of a `TypeError`.
 
 ### Fixed
 
@@ -52,5 +55,5 @@ Changelog
 
 ### Development
 
-- DressCode instead of PHP_CodeSniffer, the Nette coding standard; PHPStan level 8; PHPUnit 13.
+- DressCode instead of PHP_CodeSniffer, the Nette coding standard; PHPStan level 10; PHPUnit 13.
 - GitHub Actions run the coding style check, PHPStan and the tests with the highest and the lowest dependencies.

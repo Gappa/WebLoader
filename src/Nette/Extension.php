@@ -12,7 +12,6 @@ use Nette\Schema\Expect;
 use Nette\Schema\Helpers as SchemaHelpers;
 use Nette\Schema\Processor;
 use Nette\Schema\Schema;
-use Nette\Utils\FileInfo;
 use Nette\Utils\Finder;
 use Symfony\Component\Console\Command\Command;
 use WebLoader\BatchCollection;
@@ -29,6 +28,30 @@ use WebLoader\Nette\SymfonyConsole\GenerateCommand;
 
 /**
  * @author Jan Marek
+ *
+ * @phpstan-type BatchConfig array{
+ *     checkLastModified: bool,
+ *     debug: bool,
+ *     sourceDir: string,
+ *     tempDir: string,
+ *     tempPath: string,
+ *     files: array<mixed>,
+ *     watchFiles: array<mixed>,
+ *     filters: array<mixed>,
+ *     fileFilters: array<mixed>,
+ *     async: bool,
+ *     defer: bool,
+ *     nonce: ?string,
+ *     absoluteUrl: bool,
+ *     namingConvention: string,
+ * }
+ * @phpstan-type Config array{
+ *     jsDefaults: BatchConfig,
+ *     cssDefaults: BatchConfig,
+ *     js: array<string, array<string, mixed>>|null,
+ *     css: array<string, array<string, mixed>>|null,
+ *     debugger: bool,
+ * }
  */
 class Extension extends CompilerExtension
 {
@@ -128,7 +151,7 @@ class Extension extends CompilerExtension
 	public function loadConfiguration(): void
 	{
 		$builder = $this->getContainerBuilder();
-		$config = json_decode((string) json_encode($this->getConfig()), true);
+		$config = $this->normalizeConfig($this->getConfig());
 
 		$builder->addDefinition($this->prefix('cssNamingConvention'))
 			->setFactory('WebLoader\DefaultOutputNamingConvention::createCssConvention');
@@ -153,11 +176,13 @@ class Extension extends CompilerExtension
 		foreach ($batchTypes as $type => $batches) {
 			foreach ($batches as $name => $batch) {
 				$batch = array_filter($batch, fn($value) => $value !== null);
-				$batch = SchemaHelpers::merge($batch, $config[$type . 'Defaults']);
+				$batch = SchemaHelpers::merge($batch, $type === 'css' ? $config['cssDefaults'] : $config['jsDefaults']);
 
 				if (!is_array($batch)) {
 					throw new CompilationException('Batch config not valid.');
 				}
+
+				/** @var BatchConfig $batch the defaults are complete, so the merged batch is too */
 
 				// each batch gets its own default naming convention with the batch name as prefix,
 				// so the file name does not depend on which loaders were created before
@@ -191,7 +216,7 @@ class Extension extends CompilerExtension
 
 
 	/**
-	 * @param array<int|string, mixed> $config
+	 * @param BatchConfig $config
 	 * @throws FileNotFoundException
 	 */
 	private function addWebLoader(ContainerBuilder $builder, string $name, array $config): void
@@ -225,7 +250,7 @@ class Extension extends CompilerExtension
 			->addSetup('setNonce', [$config['nonce']])
 			->addSetup('setAbsoluteUrl', [$config['absoluteUrl']]);
 
-		if ($builder->parameters['webloader']['debugger']) {
+		if ($builder->hasDefinition($this->prefix('tracyPanel'))) {
 			$compiler->addSetup('@' . $this->prefix('tracyPanel') . '::addLoader', [
 				$name,
 				'@' . $this->prefix($name . 'Compiler'),
@@ -240,88 +265,89 @@ class Extension extends CompilerExtension
 			$compiler->addSetup('addFileFilter', [$filter]);
 		}
 
-		if (isset($config['debug']) && $config['debug']) {
+		if ($config['debug']) {
 			$compiler->addSetup('enableDebugging');
 		}
 
 		$compiler->addSetup('setCheckLastModified', [$config['checkLastModified']]);
-
-		// todo css media
 	}
-
-
-	// I have no clue what this is supposed to do...
-	// public function afterCompile(ClassType $class): void
-	// {
-	// 	$types = $class->getProperty('types');
-	// 	if (array_key_exists('webloader\\nette\\loaderfactory', $types)) {
-	// 		$types['webloader\\loaderfactory'] = $types['webloader\\nette\\loaderfactory'];
-	// 	}
-	// 	if (array_key_exists('WebLoader\\Nette\\LoaderFactory', $types)) {
-	// 		$types['WebLoader\\LoaderFactory'] = $types['WebLoader\\Nette\\LoaderFactory'];
-	// 	}
-	//
-	// 	$init = $class->methods['initialize'];
-	// 	$init->addBody('if (!class_exists(?, ?)) class_alias(?, ?);', ['WebLoader\\LoaderFactory', false, 'WebLoader\\Nette\\LoaderFactory', 'WebLoader\\LoaderFactory']);
-	// }
 
 
 	public function install(Configurator $configurator): void
 	{
-		$self = $this;
-		$configurator->onCompile[] = function ($configurator, Compiler $compiler) use ($self): void {
-			$compiler->addExtension($self::EXTENSION_NAME, $self);
+		$configurator->onCompile[] = function (Configurator $configurator, Compiler $compiler): void {
+			$compiler->addExtension(self::EXTENSION_NAME, $this);
 		};
 	}
 
 
 	/**
-	 * @param array<int|string, mixed> $filesConfig
-	 * @return array<int|string, mixed>
+	 * @param array<mixed> $filesConfig paths, or Finder definitions {files: masks, in|from: dir, exclude: masks}
+	 * @return list<string>
 	 * @throws FileNotFoundException
+	 * @throws CompilationException
 	 */
 	private function findFiles(array $filesConfig, string $sourceDir): array
 	{
 		$normalizedFiles = [];
 
-		/** @var array<string, mixed>|string $file */
 		foreach ($filesConfig as $file) {
-			// finder support
-			if (is_array($file) && isset($file['files']) && (isset($file['in']) || isset($file['from']))) {
-				$finder = Finder::findFiles($file['files']);
-
-				if (isset($file['exclude'])) {
-					$finder->exclude($file['exclude']);
-				}
-
-				if (isset($file['in'])) {
-					$finder->in(is_dir($file['in']) ? $file['in'] : $sourceDir . DIRECTORY_SEPARATOR . $file['in']);
-				} else {
-					$finder->from(is_dir($file['from']) ? $file['from'] : $sourceDir . DIRECTORY_SEPARATOR . $file['from']);
-				}
-
-				$foundFilesList = [];
-				foreach ($finder as $foundFile) {
-					/** @var FileInfo $foundFile */
-					$foundFilesList[] = $foundFile->getPathname();
-				}
-
-				natsort($foundFilesList);
-
-				/** @var string $foundFilePathname */
-				foreach ($foundFilesList as $foundFilePathname) {
-					$normalizedFiles[] = $foundFilePathname;
-				}
-
-			} else {
-				if (is_string($file)) {
-					$this->checkFileExists($file, $sourceDir);
-					$normalizedFiles[] = $file;
-				}
+			if (is_string($file)) {
+				$this->checkFileExists($file, $sourceDir);
+				$normalizedFiles[] = $file;
+				continue;
 			}
+
+			if (!is_array($file) || !isset($file['files']) || !(isset($file['in']) || isset($file['from']))) {
+				throw new CompilationException(sprintf(
+					'A file must be a path or {files: masks, in|from: directory}, %s given.',
+					json_encode($file),
+				));
+			}
+
+			$finder = Finder::findFiles($this->toMasks($file['files']));
+
+			if (isset($file['exclude'])) {
+				$finder->exclude($this->toMasks($file['exclude']));
+			}
+
+			$isRecursive = !isset($file['in']);
+			$dir = $isRecursive ? $file['from'] : $file['in'];
+			if (!is_string($dir)) {
+				throw new CompilationException(sprintf('Directory of a Finder definition must be a string, %s given.', get_debug_type($dir)));
+			}
+
+			$dir = is_dir($dir) ? $dir : $sourceDir . DIRECTORY_SEPARATOR . $dir;
+			$isRecursive ? $finder->from($dir) : $finder->in($dir);
+
+			$foundFiles = [];
+			foreach ($finder as $foundFile) {
+				$foundFiles[] = $foundFile->getPathname();
+			}
+
+			natsort($foundFiles);
+			array_push($normalizedFiles, ...$foundFiles);
 		}
 
 		return $normalizedFiles;
+	}
+
+
+	/**
+	 * @return string|list<string>
+	 * @throws CompilationException
+	 */
+	private function toMasks(mixed $masks): string|array
+	{
+		if (is_string($masks)) {
+			return $masks;
+		}
+
+		if (is_array($masks) && array_is_list($masks) && array_filter($masks, is_string(...)) === $masks) {
+			return $masks;
+		}
+
+		throw new CompilationException(sprintf('Finder masks must be a string or a list of strings, %s given.', json_encode($masks)));
 	}
 
 
@@ -375,7 +401,7 @@ class Extension extends CompilerExtension
 			}
 
 			// normalized the same way as the batches from the application config
-			$normalized = json_decode((string) json_encode($schemaProcessor->process($this->getConfigSchema(), $assets)), true);
+			$normalized = $this->normalizeConfig($schemaProcessor->process($this->getConfigSchema(), $assets));
 
 			foreach (['css', 'js'] as $type) {
 				foreach ($normalized[$type] ?? [] as $name => $batch) {
@@ -387,15 +413,27 @@ class Extension extends CompilerExtension
 
 
 	/**
-	 * @param array<string, mixed> $config
+	 * @param Config $config
 	 * @throws BatchAlreadyExistsException
 	 */
 	private function extractNormalBatches(array $config): void
 	{
 		foreach (['css', 'js'] as $type) {
-			foreach ($config[$type] as $name => $batch) {
+			foreach ($config[$type] ?? [] as $name => $batch) {
 				$this->batchCollection->addBatch($type, $name, $batch);
 			}
 		}
+	}
+
+
+	/**
+	 * Converts the config processed by the schema to arrays.
+	 * @return Config
+	 */
+	private function normalizeConfig(mixed $config): array
+	{
+		/** @var Config $normalized the shape is guaranteed by getConfigSchema() */
+		$normalized = json_decode((string) json_encode($config), true);
+		return $normalized;
 	}
 }

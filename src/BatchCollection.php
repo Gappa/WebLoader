@@ -10,7 +10,7 @@ use WebLoader\Exception\BatchAlreadyExistsException;
 
 class BatchCollection implements IBatchCollection
 {
-	/** @var array<int|string, mixed> */
+	/** @var array<string, array<string, array<string, mixed>>> type => name => batch config */
 	private array $batches = [];
 
 
@@ -19,7 +19,7 @@ class BatchCollection implements IBatchCollection
 	}
 
 
-	/** @return array<int|string, mixed> */
+	/** @return array<string, array<string, array<string, mixed>>> type => name => batch config */
 	public function getBatches(): array
 	{
 		return $this->batches;
@@ -27,7 +27,7 @@ class BatchCollection implements IBatchCollection
 
 
 	/**
-	 * @param array<int|string, mixed> $batch
+	 * @param array<string, mixed> $batch
 	 * @throws BatchAlreadyExistsException
 	 */
 	public function addBatch(string $type, string $name, array $batch): void

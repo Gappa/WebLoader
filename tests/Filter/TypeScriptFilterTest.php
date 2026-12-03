@@ -43,6 +43,7 @@ class TypeScriptFilterTest extends TestCase
 		$this->assertSame($this->source, $args[0]);
 		$this->assertSame(['--target', 'ES2020'], array_slice($args, 1, 2));
 		$this->assertFileDoesNotExist(__DIR__ . '/../temp/script.js', 'Nothing may be written next to the source.');
+		$this->assertIsString($args[4]);
 		$this->assertFileDoesNotExist($args[4], 'The temporary output must be removed.');
 	}
 }

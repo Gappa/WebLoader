@@ -11,6 +11,7 @@ use TypeError;
 use WebLoader\Compiler;
 use WebLoader\Contract\IFileCollection;
 use WebLoader\Contract\IOutputNamingConvention;
+use WebLoader\Exception\CompilationException;
 use WebLoader\Exception\FileNotFoundException;
 use WebLoader\File;
 use WebLoader\FileCollection;
@@ -41,7 +42,9 @@ class CompilerTest extends TestCase
 		]);
 
 		$convention = Mockery::mock(IOutputNamingConvention::class);
-		$convention->shouldReceive('getFilename')->andReturnUsing(fn($files, $compiler) => 'webloader-' . md5(implode(',', $files)));
+		$convention->shouldReceive('getFilename')->andReturnUsing(
+			fn(array $files, Compiler $compiler): string => 'webloader-' . md5((string) json_encode($files)),
+		);
 
 		$this->object = new Compiler($fileCollection, $convention, __DIR__ . '/temp', 'test');
 
@@ -123,10 +126,10 @@ class CompilerTest extends TestCase
 
 	public function testGeneratingAndFilters(): void
 	{
-		$this->object->addFileFilter(fn($code) => strrev($code));
-		$this->object->addFileFilter(fn($code, Compiler $compiler, $file) => pathinfo($file, PATHINFO_FILENAME) . ':' . $code . ',');
-		$this->object->addFilter(fn($code, Compiler $compiler) => '-' . $code);
-		$this->object->addFilter(fn($code) => $code . $code);
+		$this->object->addFileFilter(fn(string $code): string => strrev($code));
+		$this->object->addFileFilter(fn(string $code, Compiler $compiler, string $file): string => pathinfo($file, PATHINFO_FILENAME) . ':' . $code . ',');
+		$this->object->addFilter(fn(string $code, Compiler $compiler): string => '-' . $code);
+		$this->object->addFilter(fn(string $code): string => $code . $code);
 
 		$expectedContent = '-' . PHP_EOL . 'a:cba,' . PHP_EOL . 'b:fed,' . PHP_EOL
 			. 'c:ihg,-' . PHP_EOL . 'a:cba,' . PHP_EOL . 'b:fed,' . PHP_EOL . 'c:ihg,';
@@ -150,9 +153,29 @@ class CompilerTest extends TestCase
 	}
 
 
+	public function testFilterMustReturnString(): void
+	{
+		$this->object->addFilter(fn(string $code): ?string => null);
+
+		$this->expectException(CompilationException::class);
+		$this->expectExceptionMessage('Filter #0 of compiler test must return a string, null returned.');
+		$this->object->generate();
+	}
+
+
+	public function testFileFilterMustReturnString(): void
+	{
+		$this->object->addFileFilter(fn(string $code): int => 42);
+
+		$this->expectException(CompilationException::class);
+		$this->expectExceptionMessage("File filter #0 for '" . __DIR__ . "/fixtures/a.txt' of compiler test must return a string, int returned.");
+		$this->object->generate();
+	}
+
+
 	public function testFilters(): void
 	{
-		$filter = fn($code, Compiler $loader) => $code . $code;
+		$filter = fn(string $code, Compiler $loader): string => $code . $code;
 		$this->object->addFilter($filter);
 		$this->object->addFilter($filter);
 		$this->assertEquals([$filter, $filter], $this->object->getFilters());
@@ -161,7 +184,7 @@ class CompilerTest extends TestCase
 
 	public function testFileFilters(): void
 	{
-		$filter = fn($code, Compiler $loader, $file = null) => $code . $code;
+		$filter = fn(string $code, Compiler $loader, ?string $file = null): string => $code . $code;
 		$this->object->addFileFilter($filter);
 		$this->object->addFileFilter($filter);
 		$this->assertEquals([$filter, $filter], $this->object->getFileFilters());

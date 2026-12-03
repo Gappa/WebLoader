@@ -7,6 +7,7 @@ namespace WebLoader;
 use Nette\Utils\FileSystem;
 use WebLoader\Contract\IFileCollection;
 use WebLoader\Contract\IOutputNamingConvention;
+use WebLoader\Exception\CompilationException;
 use WebLoader\Exception\FileNotFoundException;
 use WebLoader\Exception\InvalidArgumentException;
 use WebLoader\Exception\WebLoaderException;
@@ -213,8 +214,8 @@ class Compiler
 		}
 
 		// apply filters
-		foreach ($this->filters as $filter) {
-			$content = $filter($content, $this);
+		foreach ($this->filters as $i => $filter) {
+			$content = $this->checkFilterResult($filter($content, $this), "Filter #$i");
 		}
 
 		return $content;
@@ -294,11 +295,22 @@ class Compiler
 			throw new FileNotFoundException("Unable to read file '$file'.");
 		}
 
-		foreach ($this->fileFilters as $filter) {
-			$content = $filter($content, $this, $file);
+		foreach ($this->fileFilters as $i => $filter) {
+			$content = $this->checkFilterResult($filter($content, $this, $file), "File filter #$i for '$file'");
 		}
 
 		return $content;
+	}
+
+
+	/** @throws CompilationException */
+	private function checkFilterResult(mixed $result, string $filter): string
+	{
+		if (!is_string($result)) {
+			throw new CompilationException(sprintf('%s of compiler %s must return a string, %s returned.', $filter, $this->name, get_debug_type($result)));
+		}
+
+		return $result;
 	}
 
 

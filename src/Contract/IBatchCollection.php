@@ -7,9 +7,9 @@ namespace WebLoader\Contract;
 
 interface IBatchCollection
 {
-	/** @return array<int|string, mixed> */
+	/** @return array<string, array<string, array<string, mixed>>> type => name => batch config */
 	function getBatches(): array;
 
-	/** @param array<int|string, string> $batch */
+	/** @param array<string, mixed> $batch */
 	function addBatch(string $type, string $name, array $batch): void;
 }
