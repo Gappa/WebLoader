@@ -29,6 +29,8 @@ Changelog
 - `Compiler::addFilter()` (`filters` in the config) rejects filters that only filter single files and need the file
   name (`LessFilter`, `ScssFilter`, `CssUrlsFilter`, ...); they failed or did nothing there before. Use them in
   `fileFilters`.
+- `LoaderFactory` no longer takes `IRequest` in its constructor, it reads the current request from the container
+  (relevant only when the factory is created by hand).
 - The second parameter of the built-in filters is named `$compiler` (some had `$loader`), matters only for calls
   with named arguments.
 
@@ -42,6 +44,8 @@ Changelog
   `renderUrl()` no longer change the render mode of the component.
 - When only a watch file changes (e.g. an imported LESS partial), the file name changes, so browsers do not keep
   an outdated cached version.
+- Long-running workers (FrankenPHP, RoadRunner, Swoole): batches are rendered again in every request and URLs use
+  the current request; before, nothing was rendered after the first request.
 - Generated files are written atomically, a concurrent request never reads a half-written file.
 - An unreadable source file throws `FileNotFoundException` with its path instead of a `TypeError`; a deleted
   watch file is skipped.

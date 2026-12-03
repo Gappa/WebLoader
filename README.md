@@ -156,7 +156,9 @@ abstract class BasePresenter extends Nette\Application\UI\Presenter
 
 **A batch is printed only once per request.** When several components want the same batch (e.g. every card in a list
 renders the styles of the card), only the first one prints the `<link>` or the inline content, the others print
-nothing. The URL (`{control css:url}`) is printed every time and does not count as rendered.
+nothing. The URL (`{control css:url}`) is printed every time and does not count as rendered. The rendered batches
+are tracked per HTTP request object, so long-running workers (FrankenPHP, RoadRunner, Swoole) that keep the services
+and replace the `http.request` service for each request work too.
 
 
 Filters

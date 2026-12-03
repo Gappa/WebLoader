@@ -7,6 +7,8 @@ namespace WebLoader\Test\Nette;
 use Nette\Bootstrap\Configurator;
 use Nette\DI\Compiler;
 use Nette\DI\Container;
+use Nette\Http\Request;
+use Nette\Http\UrlScript;
 use Nette\Utils\Finder;
 use PHPUnit\Framework\TestCase;
 use WebLoader\Compiler as WebloaderCompiler;
@@ -279,6 +281,36 @@ class ExtensionTest extends TestCase
 			$this->fixturesDir . '/extension.neon',
 			$this->fixturesDir . '/extensionInvalidFiles.neon',
 		]);
+	}
+
+
+	public function testLongRunningWorker(): void
+	{
+		$this->prepareContainer([
+			$this->fixturesDir . '/extension.neon',
+			$this->fixturesDir . '/extensionAbsoluteUrlTrue.neon',
+		]);
+		$factory = $this->container->getByType(LoaderFactory::class);
+		$render = function () use ($factory): string {
+			ob_start();
+			$factory->createJavaScriptLoader('default')->render();
+			return (string) ob_get_clean();
+		};
+
+		$this->assertStringContainsString('<script', $render());
+		$this->assertSame('', $render(), 'The batch is rendered once per request.');
+
+		// the worker replaces the request service for the next request, the other services stay
+		$this->container->removeService('http.request');
+		$this->container->addService('http.request', new Request(new UrlScript('https://next.example/')));
+
+		$output = $render();
+		$this->assertStringContainsString('<script', $output, 'The next request must render the batch again.');
+		$this->assertStringContainsString('src="https://next.example/webtemp/', $output, 'URLs must use the current request.');
+
+		foreach (glob($this->tempDir . '/default-*') ?: [] as $file) {
+			unlink($file);
+		}
 	}
 
 
