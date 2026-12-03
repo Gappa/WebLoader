@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WebLoader\Test;
 
 use ArrayIterator;
+use Nette\Utils\Finder;
 use PHPUnit\Framework\TestCase;
 use SplFileInfo;
 use WebLoader\Exception\FileNotFoundException;
@@ -118,6 +119,17 @@ class FileCollectionTest extends TestCase
 	{
 		$this->object->addFile(new SplFileInfo(__DIR__ . '/fixtures/a.txt'));
 		$this->assertCount(1, $this->object->getFiles());
+	}
+
+
+	public function testFinder(): void
+	{
+		$finder = Finder::findFiles('*.txt')->in(__DIR__ . '/fixtures');
+		$this->object->addFiles($finder);
+		$this->object->addWatchFiles($finder);
+
+		$this->assertCount(3, $this->object->getFiles());
+		$this->assertCount(3, $this->object->getWatchFiles());
 	}
 
 

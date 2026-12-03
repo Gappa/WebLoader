@@ -74,7 +74,7 @@ class FileCollection implements IFileCollection
 
 	/**
 	 * Add files
-	 * @param iterable<int|string, string> $files array list of files
+	 * @param iterable<int|string, SplFileInfo|string> $files e.g. an array of paths or Nette\Utils\Finder
 	 */
 	public function addFiles(iterable $files): void
 	{
@@ -114,7 +114,7 @@ class FileCollection implements IFileCollection
 	}
 
 
-	public function addWatchFile(string $file): void
+	public function addWatchFile(SplFileInfo|string $file): void
 	{
 		$file = $this->cannonicalizePath((string) $file);
 
@@ -128,7 +128,7 @@ class FileCollection implements IFileCollection
 
 	/**
 	 * Add watch files
-	 * @param iterable<int|string, string> $files array list of files
+	 * @param iterable<int|string, SplFileInfo|string> $files e.g. an array of paths or Nette\Utils\Finder
 	 */
 	public function addWatchFiles(iterable $files): void
 	{
