@@ -36,16 +36,27 @@ class GenerateCommand extends Command
 
 	protected function configure(): void
 	{
-		$this->addOption('force', 'f', InputOption::VALUE_NONE, 'Generate if not modified.');
+		$this->addOption('force', 'f', InputOption::VALUE_NONE, 'Generate even if not modified.');
 	}
 
 
 	protected function execute(InputInterface $input, OutputInterface $output): int
 	{
+		$force = (bool) $input->getOption('force');
 		$noFiles = true;
 		foreach ($this->compilers as $compiler) {
-			$file = $compiler->generate();
-			if (null !== $file) {
+			$debugging = $compiler->isDebugging();
+			if ($force) {
+				$compiler->enableDebugging(); // debugging mode always regenerates the file
+			}
+
+			try {
+				$file = $compiler->generate();
+			} finally {
+				$compiler->enableDebugging($debugging);
+			}
+
+			if ($file !== null) {
 				$output->writeln($file->getFileName());
 				$noFiles = false;
 			}
