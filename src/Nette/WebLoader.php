@@ -75,13 +75,33 @@ abstract class WebLoader extends Control
 
 
 	/**
-	 * Generate compiled file(s) and render link(s)
+	 * Generate compiled file(s) and render link(s) in the render mode set by setRenderMode()
 	 */
 	public function render(): void
 	{
+		$this->renderAs($this->renderMode);
+	}
+
+
+	/** Renders the content inline; the render mode of the loader stays unchanged */
+	public function renderInline(): void
+	{
+		$this->renderAs(RenderMode::INLINE);
+	}
+
+
+	/** Renders only the URL; the render mode of the loader stays unchanged */
+	public function renderUrl(): void
+	{
+		$this->renderAs(RenderMode::URL);
+	}
+
+
+	private function renderAs(RenderMode $mode): void
+	{
 		// the URL alone does not put the batch into the page (e.g. preload), so it is always printed
 		// and does not count as rendered; link and inline are printed only once per request
-		$isUrl = $this->renderMode === RenderMode::URL;
+		$isUrl = $mode === RenderMode::URL;
 
 		if (!$isUrl && $this->isRendered()) {
 			return;
@@ -93,7 +113,7 @@ abstract class WebLoader extends Control
 			return;
 		}
 
-		$output = match ($this->renderMode) {
+		$output = match ($mode) {
 			RenderMode::URL => $this->getUrl($file),
 			RenderMode::LINK => $this->getElement($file),
 			RenderMode::INLINE => $this->getInlineElement($file),
@@ -104,20 +124,6 @@ abstract class WebLoader extends Control
 		}
 
 		echo $output, PHP_EOL;
-	}
-
-
-	public function renderInline(): void
-	{
-		$this->setRenderMode(RenderMode::INLINE);
-		$this->render();
-	}
-
-
-	public function renderUrl(): void
-	{
-		$this->setRenderMode(RenderMode::URL);
-		$this->render();
 	}
 
 
