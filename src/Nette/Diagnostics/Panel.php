@@ -17,12 +17,16 @@ use WebLoader\Compiler;
  */
 class Panel implements IBarPanel
 {
+	/** group of the files the filters imported (LESS/SCSS imports) */
+	private const Imported = '~imported';
+
 	/** @var array<string, string>  */
 	public static array $types = [
 		'css' => 'CSS files',
 		'js' => 'JavaScript files',
 		'less' => 'Less files',
 		'scss' => 'Sass files',
+		self::Imported => 'Imported files',
 	];
 
 	/** @var Compiler[] */
@@ -95,8 +99,19 @@ class Panel implements IBarPanel
 
 			$groupOriginal = $groupSizes['.']['original'];
 
-			foreach ($generated->getSourceFiles() as $file) {
-				$extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+			// the imported files are part of the output, without them it looks bigger than its sources
+			$files = array_fill_keys($generated->getSourceFiles(), null);
+			foreach ($generated->getDependencies() as $dependency) {
+				$files[$dependency] ??= self::Imported;
+			}
+
+			foreach ($files as $file => $kind) {
+				$file = (string) $file;
+				if (!is_file($file)) {
+					continue; // an import deleted since the compilation
+				}
+
+				$extension = $kind ?? strtolower(pathinfo($file, PATHINFO_EXTENSION));
 				$file = str_replace('\\', DIRECTORY_SEPARATOR, (string) realpath($file));
 				$fileSize = (int) filesize($file);
 

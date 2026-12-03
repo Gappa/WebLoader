@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace WebLoader;
 
 use Nette\Utils\FileSystem;
+use Nette\Utils\Json;
+use Nette\Utils\JsonException;
 use WebLoader\Contract\IFileCollection;
 use WebLoader\Contract\IFileFilter;
 use WebLoader\Contract\IFilter;
@@ -38,6 +40,10 @@ class Compiler
 	private bool $defer = false;
 	private bool $absoluteUrl = false;
 	private ?string $nonce = null;
+	private ?string $metadataDir = null;
+
+	/** @var array<string, true> dependencies reported by the filters during the current compilation */
+	private array $dependencies = [];
 
 
 	public function __construct(
@@ -262,10 +268,62 @@ class Compiler
 			: 0;
 
 		if (!file_exists($path) || $lastModified > filemtime($path) || $this->debugging === true) {
+			$this->dependencies = [];
 			$this->writeAtomically($path, $this->getContent($files));
+			$dependencies = array_values(array_diff(array_keys($this->dependencies), $files));
+			$this->saveDependencies($name, $dependencies);
+		} else {
+			$dependencies = $this->loadDependencies($name);
 		}
 
-		return new File($path, $files);
+		return new File($path, $files, $dependencies);
+	}
+
+
+	/**
+	 * Called by the filters for each file they load besides the compiled one, e.g. LESS/SCSS imports.
+	 */
+	public function addDependency(string $file): void
+	{
+		$this->dependencies[(string) (realpath($file) ?: Path::normalize($file))] = true;
+	}
+
+
+	/**
+	 * Directory for the metadata of the generated files (the dependencies), outside the public output directory,
+	 * so that they are known also when a file is not compiled in the request. Without it, they are not kept.
+	 */
+	public function setMetadataDir(?string $dir): void
+	{
+		$this->metadataDir = $dir === null ? null : Path::normalize($dir);
+	}
+
+
+	/** @param list<string> $dependencies */
+	private function saveDependencies(string $name, array $dependencies): void
+	{
+		if ($this->metadataDir !== null) {
+			$this->writeAtomically($this->metadataDir . '/' . $name . '.json', Json::encode(['dependencies' => $dependencies]));
+		}
+	}
+
+
+	/** @return list<string> */
+	private function loadDependencies(string $name): array
+	{
+		$file = $this->metadataDir . '/' . $name . '.json';
+		if ($this->metadataDir === null || !is_file($file)) {
+			return [];
+		}
+
+		try {
+			$data = Json::decode(FileSystem::read($file), forceArrays: true);
+		} catch (JsonException) {
+			return []; // damaged metadata are not worth failing the request, they are written again with the next compilation
+		}
+
+		$dependencies = is_array($data) ? ($data['dependencies'] ?? []) : [];
+		return is_array($dependencies) ? array_values(array_filter($dependencies, is_string(...))) : [];
 	}
 
 
@@ -275,6 +333,7 @@ class Compiler
 	 */
 	private function writeAtomically(string $path, string $content): void
 	{
+		FileSystem::createDir(dirname($path));
 		$tempPath = $path . '.' . bin2hex(random_bytes(6)) . '.tmp';
 		try {
 			FileSystem::write($tempPath, $content);

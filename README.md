@@ -111,7 +111,7 @@ webloader:
 			defer: false   # a batch can override the defaults, including with false
 ```
 
-`debugger: true` (default `%debugMode%`) adds a Tracy panel with the loaded files and their sizes.
+`debugger: true` (default `%debugMode%`) adds a Tracy panel with the loaded and imported files and their sizes.
 
 
 Usage
@@ -182,6 +182,10 @@ final class BannerFilter implements WebLoader\Contract\IFilter
 
 The filters that need the file name (compilers of LESS, SCSS, ..., `CssUrlsFilter`) are file filters only, adding
 them to `filters` throws an exception.
+
+A file filter that loads other files (imports) reports them by `$compiler->addDependency($path)`, as `LessFilter` and
+`ScssFilter` do. The Tracy panel counts them as sources; with the DI extension they are kept in `%tempDir%/webloader`,
+so they are known also when the file is not compiled in the request.
 
 | Filter | |
 |---|---|

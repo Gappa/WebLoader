@@ -20,9 +20,15 @@ final class ScssFilter implements IFileFilter
 	public function __invoke(string $code, Compiler $compiler, string $file): string
 	{
 		if (pathinfo($file, PATHINFO_EXTENSION) === 'scss') {
-			$compiler = $this->getCompiler();
-			$compiler->setImportPaths([pathinfo($file, PATHINFO_DIRNAME) . '/']);
-			$result = $compiler->compileString($code);
+			$scss = $this->getCompiler();
+			$scss->setImportPaths([pathinfo($file, PATHINFO_DIRNAME) . '/']);
+			$result = $scss->compileString($code);
+			foreach ($result->getIncludedFiles() as $import) {
+				// file:///path or file:///C:/path
+				$path = str_starts_with($import, 'file://') ? rawurldecode(substr($import, 7)) : $import;
+				$compiler->addDependency(preg_match('~^/[A-Za-z]:/~', $path) ? substr($path, 1) : $path);
+			}
+
 			return $result->getCss();
 		}
 

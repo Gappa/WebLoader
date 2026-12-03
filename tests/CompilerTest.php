@@ -6,6 +6,7 @@ namespace WebLoader\Test;
 
 use Exception;
 use Mockery;
+use Nette\Utils\FileSystem;
 use PHPUnit\Framework\TestCase;
 use TypeError;
 use WebLoader\Compiler;
@@ -114,6 +115,32 @@ class CompilerTest extends TestCase
 		// a new file renamed over the old one, not the old one rewritten in place
 		$this->assertNotSame($inode, fileinode($path));
 		$this->assertSame([], glob(__DIR__ . '/temp/*.tmp'), 'No temporary files may be left behind.');
+	}
+
+
+	public function testDependencies(): void
+	{
+		$metadataDir = __DIR__ . '/temp/metadata';
+		$this->object->setMetadataDir($metadataDir);
+		$this->object->addFileFilter(function (string $code, Compiler $compiler, string $file): string {
+			$compiler->addDependency(__DIR__ . '/fixtures/dir/one.js'); // e.g. an import
+			$compiler->addDependency(__DIR__ . '/fixtures/./b.txt'); // a source file is not a dependency
+			return $code;
+		});
+
+		$file = $this->generateFile();
+		$expected = [(string) realpath(__DIR__ . '/fixtures/dir/one.js')];
+		$this->assertSame($expected, $file->getDependencies());
+
+		// the next request does not compile the up-to-date file, the dependencies come from the metadata
+		$next = new Compiler($this->object->getFileCollection(), $this->object->getOutputNamingConvention(), __DIR__ . '/temp', 'test');
+		$next->setMetadataDir($metadataDir);
+		$this->assertSame($expected, $next->generate()?->getDependencies());
+
+		$withoutMetadata = new Compiler($this->object->getFileCollection(), $this->object->getOutputNamingConvention(), __DIR__ . '/temp', 'test');
+		$this->assertSame([], $withoutMetadata->generate()?->getDependencies());
+
+		FileSystem::delete($metadataDir);
 	}
 
 

@@ -58,6 +58,8 @@ Changelog
   the source.
 - `VariablesFilter`: variables named `variables`, `startVariable` or `endVariable` work.
 - Batches from asset providers are normalized like those from the application config.
+- Tracy panel: the files imported by LESS/SCSS count as sources and are listed separately, so the ratio no longer
+  shows the output bigger than its sources when a file imports others.
 
 ### Added
 
@@ -65,6 +67,9 @@ Changelog
 - Optional interfaces `Contract\IFilter` and `Contract\IFileFilter`, implemented by the built-in filters; any callable
   still works.
 - `Compiler::isDebugging()`.
+- `Compiler::addDependency()` for filters to report the files they load (`LessFilter` and `ScssFilter` report their
+  imports), `File::getDependencies()`, and `Compiler::setMetadataDir()` to keep them between requests (set by the DI
+  extension to `%tempDir%/webloader`).
 
 ### Development
 

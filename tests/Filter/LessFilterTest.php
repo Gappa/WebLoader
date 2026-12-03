@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace WebLoader\Test\Filter;
 
+use Mockery;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 use WebLoader\Compiler;
 use WebLoader\DefaultOutputNamingConvention;
@@ -13,6 +15,8 @@ use WebLoader\Filter\LessFilter;
 
 class LessFilterTest extends TestCase
 {
+	use MockeryPHPUnitIntegration;
+
 	private LessFilter $filter;
 	private Compiler $compiler;
 
@@ -37,6 +41,16 @@ class LessFilterTest extends TestCase
 		);
 
 		$this->assertSame(file_get_contents(__DIR__ . '/../fixtures/style.less.expected'), $minified);
+	}
+
+
+	public function testReportsImports(): void
+	{
+		$file = __DIR__ . '/../fixtures/style.less';
+		$compiler = Mockery::mock(Compiler::class);
+		$compiler->shouldReceive('addDependency')->once()->with((string) realpath(__DIR__ . '/../fixtures/style2.less'));
+
+		($this->filter)((string) file_get_contents($file), $compiler, $file);
 	}
 
 
