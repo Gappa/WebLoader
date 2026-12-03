@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace WebLoader\Test\Nette;
 
+use Latte\Essential\Filters as Helpers;
+use Nette\Utils\Strings;
 use PHPUnit\Framework\TestCase;
 use WebLoader\Compiler;
 use WebLoader\FileCollection;
+use WebLoader\Filter\LessFilter;
 use WebLoader\Nette\Diagnostics\Panel;
 
 
@@ -46,8 +49,28 @@ class PanelTest extends TestCase
 		$this->assertStringContainsString('<td title="', $html);
 		$this->assertStringContainsString('>a.txt</td>', $html);
 		$this->assertStringContainsString('>one.js</td>', $html);
-		$this->assertStringContainsString('12 B original, 14 B combined', $html);
+		$this->assertStringContainsString('12 B sources, 14 B combined', $html);
 		$this->assertStringContainsString('Ratio: <strong>117%</strong>', $html);
+	}
+
+
+	public function testImportsCountAsSources(): void
+	{
+		$fixtures = __DIR__ . '/../fixtures';
+		$files = new FileCollection($fixtures);
+		$files->addFile('style.less'); // imports style2.less
+		$compiler = Compiler::createCssCompiler($files, __DIR__ . '/../temp', 'cssLess');
+		$compiler->addFileFilter(new LessFilter);
+		$compiler->enableDebugging(); // compiled now, whatever is in the temp
+
+		$panel = new Panel;
+		$panel->addLoader('cssLess', $compiler);
+		$html = $panel->getPanel();
+
+		$this->assertStringContainsString('<th>Imported files</th>', $html);
+		$this->assertStringContainsString('>style2.less</td>', $html);
+		$sources = filesize($fixtures . '/style.less') + filesize($fixtures . '/style2.less');
+		$this->assertStringContainsString((new Helpers)->bytes($sources) . ' sources', Strings::normalize(html_entity_decode($html)));
 	}
 
 

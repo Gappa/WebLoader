@@ -33,7 +33,12 @@ class LessFilter implements IFileFilter
 			// compile the given code, which previous file filters may have changed, not the file on disk
 			$parser = $this->getLessParser(['import_dirs' => [dirname($file) . '/' => '']]);
 			$parser->parse($code);
-			return $parser->getCss();
+			$css = $parser->getCss();
+			foreach ($parser->getParsedFiles() as $import) {
+				$compiler->addDependency($import);
+			}
+
+			return $css;
 		}
 
 		return $code;

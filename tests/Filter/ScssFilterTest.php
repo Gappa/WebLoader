@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace WebLoader\Test\Filter;
 
+use Mockery;
+use Mockery\Adapter\Phpunit\MockeryPHPUnitIntegration;
 use PHPUnit\Framework\TestCase;
 use WebLoader\Compiler;
 use WebLoader\DefaultOutputNamingConvention;
@@ -14,6 +16,8 @@ use WebLoader\Filter\VariablesFilter;
 
 class ScssFilterTest extends TestCase
 {
+	use MockeryPHPUnitIntegration;
+
 	private ScssFilter $filter;
 	private Compiler $compiler;
 
@@ -37,6 +41,16 @@ class ScssFilterTest extends TestCase
 			$file
 		);
 		$this->assertSame(file_get_contents(__DIR__ . '/../fixtures/style.scss.expected'), $less);
+	}
+
+
+	public function testReportsImportsAsPaths(): void
+	{
+		$file = __DIR__ . '/../fixtures/style.scss';
+		$compiler = Mockery::mock(Compiler::class);
+		$compiler->shouldReceive('addDependency')->once()->with((string) realpath(__DIR__ . '/../fixtures/style2.scss'));
+
+		($this->filter)((string) file_get_contents($file), $compiler, $file);
 	}
 
 

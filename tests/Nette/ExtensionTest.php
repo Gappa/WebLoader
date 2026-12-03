@@ -314,6 +314,21 @@ class ExtensionTest extends TestCase
 	}
 
 
+	public function testMetadataInPrivateTemp(): void
+	{
+		$this->prepareContainer([$this->fixturesDir . '/extension.neon']);
+		$file = $this->getCompiler('cssDefault')->generate();
+		$this->assertNotNull($file);
+
+		$metadata = $this->tempDir . '/webloader/' . $file->getFileName() . '.json';
+		$this->assertFileExists($metadata, 'Metadata belong to %tempDir%/webloader.');
+		$this->assertFileDoesNotExist($file->getPath() . '.json', 'Nothing may be published next to the generated file.');
+
+		unlink($metadata);
+		unlink($file->getPath());
+	}
+
+
 	public function testExtensionName(): void
 	{
 		$class = 'ExtensionNameServiceContainer';

@@ -268,6 +268,12 @@ class Extension extends CompilerExtension
 		}
 
 		$compiler->addSetup('setCheckLastModified', [$config['checkLastModified']]);
+
+		// metadata of the generated files (e.g. LESS/SCSS imports for the Tracy panel) belong to the private temp
+		$tempDir = $builder->parameters['tempDir'] ?? null;
+		if (is_string($tempDir)) {
+			$compiler->addSetup('setMetadataDir', [$tempDir . '/webloader']);
+		}
 	}
 
 

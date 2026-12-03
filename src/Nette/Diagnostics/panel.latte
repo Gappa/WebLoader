@@ -4,7 +4,7 @@
 		<thead>
 			<tr>
 				<th style="font-size: 1.1em;">{$group}</th>
-				<th style="text-align: right;">{$sizes[$group]['.']['original']|bytes} original, {$sizes[$group]['.']['combined']|bytes} combined</th>
+				<th style="text-align: right;">{$sizes[$group]['.']['original']|bytes} sources, {$sizes[$group]['.']['combined']|bytes} combined</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -29,8 +29,8 @@
 		</tbody>
 	</table>
 	<p style="margin-left: 2px;">
-		Loaded resources original size: <strong>{$size['original']|bytes}</strong><br />
-		Combined resources size: <strong>{$size['combined']|bytes}</strong><br />
+		Source files size (with imports): <strong>{$size['original']|bytes}</strong><br />
+		Combined files size: <strong>{$size['combined']|bytes}</strong><br />
 		Ratio: <strong>{$size['ratio']|number:0}%</strong>
 	</p>
 </div>
