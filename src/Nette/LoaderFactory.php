@@ -6,34 +6,47 @@ namespace WebLoader\Nette;
 
 use Nette\DI\Container;
 use Nette\Http\IRequest;
+use WeakMap;
 use WebLoader\Compiler;
 
 
 class LoaderFactory
 {
-	/** @var array<string, true> */
-	private array $renderedBatches = [];
+	/**
+	 * Batches rendered in each request. Keyed by the request object, so that in long-running workers
+	 * (FrankenPHP, RoadRunner, Swoole), where this service outlives a request, every request starts clean.
+	 * @var WeakMap<IRequest, array<string, true>>
+	 */
+	private WeakMap $renderedBatches;
 
 
 	public function __construct(
 		/** @var array<string> */
 		private array $tempPaths,
 		private string $extensionName,
-		private IRequest $httpRequest,
 		private Container $diContainer,
 	) {
+		$this->renderedBatches = new WeakMap;
 	}
 
 
 	public function markBatchAsRendered(string $batchName): void
 	{
-		$this->renderedBatches[$batchName] = true;
+		$request = $this->getHttpRequest();
+		$this->renderedBatches[$request] = [$batchName => true] + ($this->renderedBatches[$request] ?? []);
 	}
 
 
 	public function isBatchRendered(string $batchName): bool
 	{
-		return isset($this->renderedBatches[$batchName]);
+		return isset($this->renderedBatches[$this->getHttpRequest()][$batchName]);
+	}
+
+
+	/** The current request, taken from the container on each call, as a worker replaces it for every request */
+	private function getHttpRequest(): IRequest
+	{
+		return $this->diContainer->getByType(IRequest::class);
 	}
 
 
@@ -81,6 +94,6 @@ class LoaderFactory
 			?? $this->tempPaths[$lName] // BC: keys without type
 			?? Extension::DEFAULT_TEMP_PATH;
 		$method = $absoluteUrl ? 'getBaseUrl' : 'getBasePath';
-		return rtrim($this->httpRequest->getUrl()->withoutUserInfo()->{$method}(), '/') . '/' . $tempPath;
+		return rtrim($this->getHttpRequest()->getUrl()->withoutUserInfo()->{$method}(), '/') . '/' . $tempPath;
 	}
 }

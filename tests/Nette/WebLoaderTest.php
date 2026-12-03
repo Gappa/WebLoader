@@ -18,6 +18,7 @@ class WebLoaderTest extends TestCase
 {
 	private Compiler $compiler;
 	private LoaderFactory $factory;
+	private IRequest $request;
 
 
 	protected function setUp(): void
@@ -26,12 +27,11 @@ class WebLoaderTest extends TestCase
 		$files->addFile('style.css');
 		$this->compiler = Compiler::createCssCompiler($files, __DIR__ . '/../temp', 'cssTest');
 
-		$this->factory = new LoaderFactory(
-			[],
-			'webloader',
-			Mockery::mock(IRequest::class),
-			Mockery::mock(Container::class),
-		);
+		$this->request = Mockery::mock(IRequest::class);
+		$container = Mockery::mock(Container::class);
+		$container->shouldReceive('getByType')->with(IRequest::class)->andReturnUsing(fn(): IRequest => $this->request);
+
+		$this->factory = new LoaderFactory([], 'webloader', $container);
 	}
 
 
@@ -48,6 +48,18 @@ class WebLoaderTest extends TestCase
 		$this->assertStringContainsString('<link', $this->render('render'));
 		$this->assertSame('', $this->render('render'), 'Another component must not print the same batch again.');
 		$this->assertSame('', $this->render('renderInline'));
+	}
+
+
+	public function testEachRequestStartsClean(): void
+	{
+		$this->assertStringContainsString('<link', $this->render('render'));
+		$this->assertSame('', $this->render('render'));
+
+		// a long-running worker (FrankenPHP, RoadRunner) handles the next request with the same services
+		$this->request = Mockery::mock(IRequest::class);
+		$this->assertStringContainsString('<link', $this->render('render'), 'A new request must render the batch again.');
+		$this->assertSame('', $this->render('render'));
 	}
 
 
