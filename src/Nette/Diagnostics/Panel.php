@@ -17,12 +17,16 @@ use WebLoader\Compiler;
  */
 class Panel implements IBarPanel
 {
+	/** group of the watch files in the panel, they are usually the imports of LESS/SCSS files */
+	private const Watched = '~watched';
+
 	/** @var array<string, string>  */
 	public static array $types = [
 		'css' => 'CSS files',
 		'js' => 'JavaScript files',
 		'less' => 'Less files',
 		'scss' => 'Sass files',
+		self::Watched => 'Watched files (imports)',
 	];
 
 	/** @var Compiler[] */
@@ -95,8 +99,21 @@ class Panel implements IBarPanel
 
 			$groupOriginal = $groupSizes['.']['original'];
 
-			foreach ($generated->getSourceFiles() as $file) {
-				$extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+			// watch files count too: compilers of LESS/SCSS put the imported files into the output,
+			// so the output compared with the listed files alone looks bigger than its sources
+			$sourceFiles = $generated->getSourceFiles();
+			$files = array_fill_keys($sourceFiles, null);
+			foreach (array_diff($compiler->getFileCollection()->getWatchFiles(), $sourceFiles) as $watchFile) {
+				$files[$watchFile] = self::Watched;
+			}
+
+			foreach ($files as $file => $kind) {
+				$file = (string) $file;
+				if (!is_file($file)) {
+					continue; // a deleted watch file
+				}
+
+				$extension = $kind ?? strtolower(pathinfo($file, PATHINFO_EXTENSION));
 				$file = str_replace('\\', DIRECTORY_SEPARATOR, (string) realpath($file));
 				$fileSize = (int) filesize($file);
 
