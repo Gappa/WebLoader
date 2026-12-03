@@ -67,8 +67,13 @@ class PanelTest extends TestCase
 		$panel->addLoader('cssLess', $compiler);
 		$html = $panel->getPanel();
 
-		$this->assertStringContainsString('<th>Imported files</th>', $html);
-		$this->assertStringContainsString('>style2.less</td>', $html);
+		// collapsed by default, the heading toggles the list
+		$this->assertStringContainsString(
+			'<th><a href="#" class="tracy-toggle tracy-collapsed" data-tracy-ref="^table tbody">Imported files (1)</a></th>',
+			$html,
+		);
+		$this->assertMatchesRegularExpression('~<tbody class="tracy-collapsed">\s*<tr>\s*<td title="[^"]+">style2\.less</td>~', $html);
+		$this->assertStringContainsString('<th>Less files</th>', $html, 'The other groups stay expanded.');
 		$sources = filesize($fixtures . '/style.less') + filesize($fixtures . '/style2.less');
 		$this->assertStringContainsString((new Helpers)->bytes($sources) . ' sources', Strings::normalize(html_entity_decode($html)));
 	}

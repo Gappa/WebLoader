@@ -163,6 +163,7 @@ class Panel implements IBarPanel
 			'files' => $this->files,
 			'sizes' => $this->sizes,
 			'size' => $this->size,
+			'collapsed' => [self::Imported], // groups with the file list collapsed by default
 		]);
 	}
 
