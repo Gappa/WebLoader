@@ -6,9 +6,11 @@ namespace WebLoader\Filter;
 
 use tubalmartin\CssMin\Minifier;
 use WebLoader\Compiler;
+use WebLoader\Contract\IFileFilter;
+use WebLoader\Contract\IFilter;
 
 
-readonly class CssMinFilter
+readonly class CssMinFilter implements IFilter, IFileFilter
 {
 	public function __construct(
 		private bool $ignoreMinified = false,

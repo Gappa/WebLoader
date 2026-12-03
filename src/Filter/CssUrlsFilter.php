@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WebLoader\Filter;
 
 use WebLoader\Compiler;
+use WebLoader\Contract\IFileFilter;
 use WebLoader\Exception\InvalidArgumentException;
 use WebLoader\Path;
 
@@ -15,7 +16,7 @@ use WebLoader\Path;
  * @author Jan Marek
  * @license MIT
  */
-class CssUrlsFilter
+class CssUrlsFilter implements IFileFilter
 {
 	private string $docRoot;
 
@@ -83,7 +84,7 @@ class CssUrlsFilter
 	}
 
 
-	public function __invoke(string $code, Compiler $loader, ?string $file = null): string
+	public function __invoke(string $code, Compiler $compiler, ?string $file = null): string
 	{
 		$file = (string) $file;
 

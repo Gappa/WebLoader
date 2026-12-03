@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WebLoader\Filter;
 
 use WebLoader\Compiler;
+use WebLoader\Contract\IFileFilter;
 
 
 /**
@@ -13,7 +14,7 @@ use WebLoader\Compiler;
  * @author Jan Tvrdík
  * @license MIT
  */
-class LessBinFilter
+class LessBinFilter implements IFileFilter
 {
 	/** @var array<string, string> */
 	private array $env;
@@ -32,7 +33,7 @@ class LessBinFilter
 	/**
 	 * Invoke filter
 	 */
-	public function __invoke(string $code, Compiler $loader, string $file): string
+	public function __invoke(string $code, Compiler $compiler, string $file): string
 	{
 		if (pathinfo($file, PATHINFO_EXTENSION) === 'less') {
 			$code = Process::run("{$this->bin} -", $code, dirname($file), $this->env);

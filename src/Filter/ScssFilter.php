@@ -6,9 +6,10 @@ namespace WebLoader\Filter;
 
 use ScssPhp\ScssPhp\Compiler as ScssCompiler;
 use WebLoader\Compiler;
+use WebLoader\Contract\IFileFilter;
 
 
-final class ScssFilter
+final class ScssFilter implements IFileFilter
 {
 	private function getCompiler(): ScssCompiler
 	{
@@ -16,7 +17,7 @@ final class ScssFilter
 	}
 
 
-	public function __invoke(string $code, Compiler $loader, string $file): string
+	public function __invoke(string $code, Compiler $compiler, string $file): string
 	{
 		if (pathinfo($file, PATHINFO_EXTENSION) === 'scss') {
 			$compiler = $this->getCompiler();

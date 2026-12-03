@@ -162,8 +162,24 @@ nothing. The URL (`{control css:url}`) is printed every time and does not count 
 Filters
 -------
 
-A filter is any callable. `filters` get `(string $code, Compiler $compiler)`, `fileFilters` get
-`(string $code, Compiler $compiler, string $file)` and run in the order given.
+`filters` get the joined content of the batch, `fileFilters` get each file; both run in the order given and must
+return a string. A filter implements `WebLoader\Contract\IFilter` or `IFileFilter`, or it is any callable with the same
+signature:
+
+```php
+final class BannerFilter implements WebLoader\Contract\IFilter
+{
+	public function __invoke(string $code, WebLoader\Compiler $compiler): string
+	{
+		return "/* built by WebLoader */\n" . $code;
+	}
+}
+
+// IFileFilter: __invoke(string $code, Compiler $compiler, string $file): string
+```
+
+The filters that need the file name (compilers of LESS, SCSS, ..., `CssUrlsFilter`) are file filters only, adding
+them to `filters` throws an exception.
 
 | Filter | |
 |---|---|
@@ -179,7 +195,7 @@ A filter is any callable. `filters` get `(string $code, Compiler $compiler)`, `f
 | `VariablesFilter(['name' => 'value'])` | replaces `{{$name}}`, delimiters can be changed by `setDelimiter()` |
 
 Filters that compile a file (LESS, SCSS) should come first in `fileFilters`, so that the following ones (URLs,
-minification) get CSS.
+minification) get CSS. `CssMinFilter`, `JsMinFilter` and `VariablesFilter` work as both kinds.
 
 
 Generated files
