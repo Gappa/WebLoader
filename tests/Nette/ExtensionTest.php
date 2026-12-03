@@ -187,6 +187,32 @@ class ExtensionTest extends TestCase
 	}
 
 
+	public function testNamingConventionPerBatch(): void
+	{
+		$this->prepareContainer([$this->fixturesDir . '/extension.neon']);
+		$default = $this->container->getService('webloader.jsDefaultCompiler');
+		$exclude = $this->container->getService('webloader.jsExcludeCompiler');
+
+		$this->assertNotSame($default->getOutputNamingConvention(), $exclude->getOutputNamingConvention());
+
+		// without LoaderFactory, as GenerateCommand and the Tracy panel generate the files
+		$this->assertStringStartsWith('default-', (string) $default->generate()?->getFileName());
+
+		// creating a loader of another batch must not change the file name of this one
+		$this->container->getByType(LoaderFactory::class)->createJavaScriptLoader('exclude');
+		$this->assertStringStartsWith('default-', (string) $default->generate()?->getFileName());
+		$this->assertStringStartsWith('exclude-', (string) $exclude->generate()?->getFileName());
+		$this->assertStringStartsWith(
+			'default-',
+			(string) $this->container->getService('webloader.cssDefaultCompiler')->generate()?->getFileName(),
+		);
+
+		foreach (glob($this->tempDir . '/{default,exclude}-*', GLOB_BRACE) ?: [] as $file) {
+			unlink($file);
+		}
+	}
+
+
 	public function testExtensionName(): void
 	{
 		$class = 'ExtensionNameServiceContainer';

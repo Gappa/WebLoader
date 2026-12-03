@@ -7,8 +7,6 @@ namespace WebLoader\Nette;
 use Nette\DI\Container;
 use Nette\Http\IRequest;
 use WebLoader\Compiler;
-use WebLoader\Contract\IOutputNamingConvention;
-use WebLoader\DefaultOutputNamingConvention;
 
 class LoaderFactory
 {
@@ -53,7 +51,6 @@ class LoaderFactory
 	public function createCssLoader(string $name, bool $appendLastModified = true): CssLoader
 	{
 		$compiler = $this->getCompiler($name, 'css');
-		$this->modifyConvention($compiler->getOutputNamingConvention(), $name);
 
 		return new CssLoader(
 			$compiler,
@@ -67,7 +64,6 @@ class LoaderFactory
 	public function createJavaScriptLoader(string $name, bool $appendLastModified = true): JavaScriptLoader
 	{
 		$compiler = $this->getCompiler($name, 'js');
-		$this->modifyConvention($compiler->getOutputNamingConvention(), $name);
 
 		return new JavaScriptLoader(
 			$compiler,
@@ -86,13 +82,5 @@ class LoaderFactory
 			?? Extension::DEFAULT_TEMP_PATH;
 		$method = $absoluteUrl ? 'getBaseUrl' : 'getBasePath';
 		return rtrim($this->httpRequest->getUrl()->withoutUserInfo()->{$method}(), '/') . '/' . $tempPath;
-	}
-
-
-	private function modifyConvention(IOutputNamingConvention $convention, string $name): void
-	{
-		if ($convention instanceof DefaultOutputNamingConvention) {
-			$convention->setPrefix($name . '-');
-		}
 	}
 }
