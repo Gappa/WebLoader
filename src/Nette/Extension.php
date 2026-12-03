@@ -17,6 +17,7 @@ use Nette\Utils\Finder;
 use WebLoader\BatchCollection;
 use WebLoader\Compiler as WebloaderCompiler;
 use WebLoader\Contract\IWebloaderAssetProvider;
+use WebLoader\DefaultOutputNamingConvention;
 use WebLoader\Exception\BatchAlreadyExistsException;
 use WebLoader\Exception\CompilationException;
 use WebLoader\Exception\FileNotFoundException;
@@ -151,6 +152,17 @@ class Extension extends CompilerExtension
 
 				if (!is_array($batch)) {
 					throw new CompilationException('Batch config not valid.');
+				}
+
+				// each batch gets its own default naming convention with the batch name as prefix,
+				// so the file name does not depend on which loaders were created before
+				if ($batch['namingConvention'] === '@' . $this->prefix($type . 'NamingConvention')) {
+					$conventionService = $this->prefix($type . ucfirst($name) . 'NamingConvention');
+					$builder->addDefinition($conventionService)
+						->setFactory(DefaultOutputNamingConvention::class . ($type === 'css' ? '::createCssConvention' : '::createJsConvention'))
+						->addSetup('setPrefix', [$name . '-'])
+						->setAutowired(false);
+					$batch['namingConvention'] = '@' . $conventionService;
 				}
 
 				$this->addWebLoader($builder, $type . ucfirst($name), $batch);
