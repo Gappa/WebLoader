@@ -11,8 +11,21 @@ Requirements: PHP 8.5+, Nette 3.2+.
 Installation
 ------------
 
+This fork is not published on Packagist under its own name, it replaces `janmarek/webloader` through a VCS
+repository. Add the repository to the `composer.json` of your project:
+
+```json
+{
+	"repositories": [
+		{"type": "vcs", "url": "https://github.com/Gappa/WebLoader"}
+	]
+}
 ```
-composer require janmarek/webloader
+
+and require the package:
+
+```
+composer require janmarek/webloader:^8.0
 ```
 
 Optional packages, depending on the filters you use:
