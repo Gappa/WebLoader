@@ -95,6 +95,7 @@ Every option can be set per batch, or for all batches of a type in `cssDefaults`
 | `checkLastModified` | `true` | regenerate when a file or watch file changes |
 | `debug` | `false` | regenerate on every request |
 | `async`, `defer` | `false` | attributes of the `<script>` element |
+| `module` | `false` | `<script type="module">`, for ES modules (always deferred by the browser) |
 | `nonce` | `null` | CSP nonce; taken from the `Content-Security-Policy` header when not set |
 | `absoluteUrl` | `false` | absolute URLs instead of paths |
 | `namingConvention` | default convention | service naming the generated files, `IOutputNamingConvention` |
