@@ -146,7 +146,7 @@ class Extension extends CompilerExtension
 		$batchTypes = $this->batchCollection->getBatches();
 		foreach ($batchTypes as $type => $batches) {
 			foreach ($batches as $name => $batch) {
-				$batch = array_filter($batch);
+				$batch = array_filter($batch, fn($value) => $value !== null);
 				$batch = SchemaHelpers::merge($batch, $config[$type . 'Defaults']);
 
 				if (!is_array($batch)) {

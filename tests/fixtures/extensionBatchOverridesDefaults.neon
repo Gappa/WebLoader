@@ -1,0 +1,8 @@
+webloader:
+  jsDefaults:
+    async: true
+    defer: true
+  js:
+    default:
+      async: false
+      defer: false
