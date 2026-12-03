@@ -27,9 +27,11 @@ class GenerateCommand extends Command
 	{
 		parent::__construct();
 
-		$compilers = $container->findByType(Compiler::class);
-		foreach ($compilers as $compilerName) {
-			$this->compilers[$compilerName] = $container->getService($compilerName);
+		foreach ($container->findByType(Compiler::class) as $compilerName) {
+			$compiler = $container->getService($compilerName);
+			if ($compiler instanceof Compiler) {
+				$this->compilers[$compilerName] = $compiler;
+			}
 		}
 	}
 

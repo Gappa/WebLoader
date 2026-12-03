@@ -134,10 +134,10 @@ class FileCollectionTest extends TestCase
 
 
 	/**
-	 * @param mixed $expected
-	 * @param mixed $actual
+	 * @param string|list<string> $expected
+	 * @param string|list<string> $actual
 	 */
-	private function assertEqualPaths($expected, $actual): void
+	private function assertEqualPaths(string|array $expected, string|array $actual): void
 	{
 		$actual = (array) $actual;
 		foreach ((array) $expected as $key => $path) {

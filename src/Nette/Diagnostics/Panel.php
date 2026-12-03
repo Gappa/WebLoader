@@ -147,7 +147,7 @@ class Panel implements IBarPanel
 	{
 		$latte = new Latte\Engine;
 
-		$latte->addFilter('extension', fn($extension) => self::$types[$extension] ?? $extension);
+		$latte->addFilter('extension', fn(string $extension): string => self::$types[$extension] ?? $extension);
 
 		return $latte->renderToString(__DIR__ . '/panel.latte', [
 			'files' => $this->files,

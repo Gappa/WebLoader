@@ -8,7 +8,7 @@ parameters:
 	excludePaths:
 		- %currentWorkingDirectory%/tests/temp/*
 
-	level: 8
+	level: 10
 
 	ignoreErrors:
 		-

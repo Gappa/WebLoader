@@ -81,17 +81,25 @@ class ExtensionTest extends TestCase
 	}
 
 
+	private function getCompiler(string $batch): WebloaderCompiler
+	{
+		$compiler = $this->container->getService("webloader.{$batch}Compiler");
+		$this->assertInstanceOf(WebloaderCompiler::class, $compiler);
+		return $compiler;
+	}
+
+
 	public function testJsCompilerService(): void
 	{
 		$this->prepareContainer([$this->fixturesDir . '/extension.neon']);
-		$this->assertInstanceOf(WebloaderCompiler::class, $this->container->getService('webloader.jsDefaultCompiler'));
+		$this->assertSame('jsDefault', $this->getCompiler('jsDefault')->getName());
 	}
 
 
 	public function testExcludeFiles(): void
 	{
 		$this->prepareContainer([$this->fixturesDir . '/extension.neon']);
-		$files = $this->container->getService('webloader.jsExcludeCompiler')->getFileCollection()->getFiles();
+		$files = $this->getCompiler('jsExclude')->getFileCollection()->getFiles();
 
 		$this->assertTrue(in_array(Path::normalize($this->fixturesDir . '/a.txt'), $files, true));
 		$this->assertFalse(in_array(Path::normalize($this->fixturesDir . '/dir/one.js'), $files, true));
@@ -104,7 +112,7 @@ class ExtensionTest extends TestCase
 			$this->fixturesDir . '/extension.neon',
 			$this->fixturesDir . '/extensionAsyncTrue.neon',
 		]);
-		$this->assertTrue($this->container->getService('webloader.jsDefaultCompiler')->isAsync());
+		$this->assertTrue($this->getCompiler('jsDefault')->isAsync());
 	}
 
 
@@ -114,7 +122,7 @@ class ExtensionTest extends TestCase
 			$this->fixturesDir . '/extension.neon',
 			$this->fixturesDir . '/extensionAsyncFalse.neon',
 		]);
-		$this->assertFalse($this->container->getService('webloader.jsDefaultCompiler')->isAsync());
+		$this->assertFalse($this->getCompiler('jsDefault')->isAsync());
 	}
 
 
@@ -124,7 +132,7 @@ class ExtensionTest extends TestCase
 			$this->fixturesDir . '/extension.neon',
 			$this->fixturesDir . '/extensionDeferTrue.neon',
 		]);
-		$this->assertTrue($this->container->getService('webloader.jsDefaultCompiler')->isDefer());
+		$this->assertTrue($this->getCompiler('jsDefault')->isDefer());
 	}
 
 
@@ -134,7 +142,7 @@ class ExtensionTest extends TestCase
 			$this->fixturesDir . '/extension.neon',
 			$this->fixturesDir . '/extensionDeferFalse.neon',
 		]);
-		$this->assertFalse($this->container->getService('webloader.jsDefaultCompiler')->isDefer());
+		$this->assertFalse($this->getCompiler('jsDefault')->isDefer());
 	}
 
 
@@ -144,7 +152,7 @@ class ExtensionTest extends TestCase
 			$this->fixturesDir . '/extension.neon',
 			$this->fixturesDir . '/extensionAbsoluteUrlTrue.neon',
 		]);
-		$this->assertTrue($this->container->getService('webloader.jsDefaultCompiler')->isAbsoluteUrl());
+		$this->assertTrue($this->getCompiler('jsDefault')->isAbsoluteUrl());
 	}
 
 
@@ -154,7 +162,7 @@ class ExtensionTest extends TestCase
 			$this->fixturesDir . '/extension.neon',
 			$this->fixturesDir . '/extensionAbsoluteUrlFalse.neon',
 		]);
-		$this->assertFalse($this->container->getService('webloader.jsDefaultCompiler')->isAbsoluteUrl());
+		$this->assertFalse($this->getCompiler('jsDefault')->isAbsoluteUrl());
 	}
 
 
@@ -164,7 +172,7 @@ class ExtensionTest extends TestCase
 			$this->fixturesDir . '/extension.neon',
 			$this->fixturesDir . '/extensionNonce.neon',
 		]);
-		$this->assertEquals('rAnd0m123', $this->container->getService('webloader.jsDefaultCompiler')->getNonce());
+		$this->assertEquals('rAnd0m123', $this->getCompiler('jsDefault')->getNonce());
 	}
 
 
@@ -173,7 +181,7 @@ class ExtensionTest extends TestCase
 		$this->prepareContainer([
 			$this->fixturesDir . '/extension.neon',
 		]);
-		$this->assertNull($this->container->getService('webloader.jsDefaultCompiler')->getNonce());
+		$this->assertNull($this->getCompiler('jsDefault')->getNonce());
 	}
 
 
@@ -183,10 +191,10 @@ class ExtensionTest extends TestCase
 			$this->fixturesDir . '/extension.neon',
 			$this->fixturesDir . '/extensionBatchOverridesDefaults.neon',
 		]);
-		$this->assertFalse($this->container->getService('webloader.jsDefaultCompiler')->isAsync());
-		$this->assertFalse($this->container->getService('webloader.jsDefaultCompiler')->isDefer());
-		$this->assertTrue($this->container->getService('webloader.jsExcludeCompiler')->isAsync());
-		$this->assertTrue($this->container->getService('webloader.jsExcludeCompiler')->isDefer());
+		$this->assertFalse($this->getCompiler('jsDefault')->isAsync());
+		$this->assertFalse($this->getCompiler('jsDefault')->isDefer());
+		$this->assertTrue($this->getCompiler('jsExclude')->isAsync());
+		$this->assertTrue($this->getCompiler('jsExclude')->isDefer());
 	}
 
 
@@ -206,8 +214,8 @@ class ExtensionTest extends TestCase
 	public function testNamingConventionPerBatch(): void
 	{
 		$this->prepareContainer([$this->fixturesDir . '/extension.neon']);
-		$default = $this->container->getService('webloader.jsDefaultCompiler');
-		$exclude = $this->container->getService('webloader.jsExcludeCompiler');
+		$default = $this->getCompiler('jsDefault');
+		$exclude = $this->getCompiler('jsExclude');
 
 		$this->assertNotSame($default->getOutputNamingConvention(), $exclude->getOutputNamingConvention());
 
@@ -220,7 +228,7 @@ class ExtensionTest extends TestCase
 		$this->assertStringStartsWith('exclude-', (string) $exclude->generate()?->getFileName());
 		$this->assertStringStartsWith(
 			'default-',
-			(string) $this->container->getService('webloader.cssDefaultCompiler')->generate()?->getFileName(),
+			(string) $this->getCompiler('cssDefault')->generate()?->getFileName(),
 		);
 
 		foreach (glob($this->tempDir . '/{default,exclude}-*', GLOB_BRACE) ?: [] as $file) {
@@ -235,7 +243,7 @@ class ExtensionTest extends TestCase
 			[$this->fixturesDir . '/extension.neon'],
 			['js' => ['provided' => ['files' => ['a.txt'], 'async' => true]]],
 		);
-		$compiler = $this->container->getService('webloader.jsProvidedCompiler');
+		$compiler = $this->getCompiler('jsProvided');
 
 		$this->assertTrue($compiler->isAsync());
 		$this->assertFalse($compiler->isDefer(), 'Unset values must come from the defaults.');
@@ -260,6 +268,17 @@ class ExtensionTest extends TestCase
 		$command = $this->container->getByType(GenerateCommand::class);
 
 		$this->assertSame('webloader:generate', $command->getName());
+	}
+
+
+	public function testInvalidFileDefinitionThrows(): void
+	{
+		$this->expectException(CompilationException::class);
+		$this->expectExceptionMessage('A file must be a path or {files: masks, in|from: directory}, {"files":"*.js"} given.');
+		$this->prepareContainer([
+			$this->fixturesDir . '/extension.neon',
+			$this->fixturesDir . '/extensionInvalidFiles.neon',
+		]);
 	}
 
 

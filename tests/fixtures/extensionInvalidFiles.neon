@@ -1,0 +1,5 @@
+webloader:
+  js:
+    invalid:
+      files:
+        - {files: "*.js"}   # missing in/from
