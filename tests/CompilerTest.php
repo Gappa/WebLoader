@@ -40,9 +40,7 @@ class CompilerTest extends TestCase
 		]);
 
 		$convention = Mockery::mock(IOutputNamingConvention::class);
-		$convention->shouldReceive('getFilename')->andReturnUsing(function ($files, $compiler) {
-			return 'webloader-' . md5(join(',', $files));
-		});
+		$convention->shouldReceive('getFilename')->andReturnUsing(fn($files, $compiler) => 'webloader-' . md5(join(',', $files)));
 
 		$this->object = new Compiler($fileCollection, $convention, __DIR__ . '/temp', 'test');
 
@@ -84,21 +82,13 @@ class CompilerTest extends TestCase
 
 	public function testGeneratingAndFilters(): void
 	{
-		$this->object->addFileFilter(function ($code) {
-			return strrev($code);
-		});
-		$this->object->addFileFilter(function ($code, Compiler $compiler, $file) {
-			return pathinfo($file, PATHINFO_FILENAME) . ':' . $code . ',';
-		});
-		$this->object->addFilter(function ($code, Compiler $compiler) {
-			return '-' . $code;
-		});
-		$this->object->addFilter(function ($code) {
-			return $code . $code;
-		});
+		$this->object->addFileFilter(fn($code) => strrev($code));
+		$this->object->addFileFilter(fn($code, Compiler $compiler, $file) => pathinfo($file, PATHINFO_FILENAME) . ':' . $code . ',');
+		$this->object->addFilter(fn($code, Compiler $compiler) => '-' . $code);
+		$this->object->addFilter(fn($code) => $code . $code);
 
-		$expectedContent = '-' . PHP_EOL . 'a:cba,' . PHP_EOL . 'b:fed,' . PHP_EOL .
-			'c:ihg,-' . PHP_EOL . 'a:cba,' . PHP_EOL . 'b:fed,' . PHP_EOL . 'c:ihg,';
+		$expectedContent = '-' . PHP_EOL . 'a:cba,' . PHP_EOL . 'b:fed,' . PHP_EOL
+			. 'c:ihg,-' . PHP_EOL . 'a:cba,' . PHP_EOL . 'b:fed,' . PHP_EOL . 'c:ihg,';
 
 		$file = $this->generateFile();
 
@@ -121,9 +111,7 @@ class CompilerTest extends TestCase
 
 	public function testFilters(): void
 	{
-		$filter = function ($code, Compiler $loader) {
-			return $code . $code;
-		};
+		$filter = fn($code, Compiler $loader) => $code . $code;
 		$this->object->addFilter($filter);
 		$this->object->addFilter($filter);
 		$this->assertEquals([$filter, $filter], $this->object->getFilters());
@@ -132,9 +120,7 @@ class CompilerTest extends TestCase
 
 	public function testFileFilters(): void
 	{
-		$filter = function ($code, Compiler $loader, $file = null) {
-			return $code . $code;
-		};
+		$filter = fn($code, Compiler $loader, $file = null) => $code . $code;
 		$this->object->addFileFilter($filter);
 		$this->object->addFileFilter($filter);
 		$this->assertEquals([$filter, $filter], $this->object->getFileFilters());
@@ -157,11 +143,8 @@ class CompilerTest extends TestCase
 
 	private function generateFile(): File
 	{
-		$file = $this->object->generate();
+		$file = $this->object->generate() ?? throw new Exception('Should not be empty');
 
-		if ($file === null) {
-			throw new Exception('Should not be empty');
-		}
 
 		return $file;
 	}

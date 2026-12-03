@@ -10,17 +10,13 @@ final class File
 {
 	private SplFileInfo $file;
 
-	/** @var array<int|string, string> */
-	private array $sourceFiles;
-
 
 	/** @param array<int|string, string> $sourceFiles */
 	public function __construct(
 		string $path,
-		array $sourceFiles,
+		private array $sourceFiles,
 	) {
 		$this->file = new SplFileInfo($path);
-		$this->sourceFiles = $sourceFiles;
 	}
 
 

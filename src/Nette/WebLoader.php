@@ -110,7 +110,7 @@ abstract class WebLoader extends Control
 
 	public function renderUrl(): void
 	{
-		$this->setRenderMode(renderMode::URL);
+		$this->setRenderMode(RenderMode::URL);
 		$this->render();
 	}
 

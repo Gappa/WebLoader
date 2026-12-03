@@ -26,7 +26,7 @@ class ExtensionTest extends TestCase
 	{
 		$this->appDir = __DIR__;
 		$this->wwwDir = $this->appDir . '/..';
-		$this->tempDir = $this->wwwDir . '/../temp';
+		$this->tempDir = $this->wwwDir . '/temp';
 		$this->fixturesDir = $this->appDir . '/../fixtures';
 		$this->debugMode = false;
 	}
@@ -67,7 +67,7 @@ class ExtensionTest extends TestCase
 	public function testJsCompilerService(): void
 	{
 		$this->prepareContainer([$this->fixturesDir . '/extension.neon']);
-		$this->assertInstanceOf('WebLoader\Compiler', $this->container->getService('webloader.jsDefaultCompiler'));
+		$this->assertInstanceOf(WebloaderCompiler::class, $this->container->getService('webloader.jsDefaultCompiler'));
 	}
 
 

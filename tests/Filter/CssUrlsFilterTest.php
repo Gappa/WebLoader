@@ -14,7 +14,7 @@ class CssUrlsFilterTest extends TestCase
 
 	protected function setUp(): void
 	{
-		$this->object = new CssUrlsFilter(__DIR__ . '/..', '/');
+		$this->object = new CssUrlsFilter(__DIR__ . '/..');
 	}
 
 

@@ -75,7 +75,7 @@ class FileCollectionTest extends TestCase
 		try {
 			$this->object->cannonicalizePath('nesdagf');
 			$this->fail('Exception was not thrown.');
-		} catch (FileNotFoundException $e) {
+		} catch (FileNotFoundException) {
 		}
 	}
 

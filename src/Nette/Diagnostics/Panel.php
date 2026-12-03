@@ -33,7 +33,7 @@ class Panel implements IBarPanel
 	/** @var array<int|string, mixed> */
 	private array $files;
 
-	/** @var array<int|string, mixed> */
+	/** @var array<string, array<string, array{original: int, combined: int}>> */
 	private array $sizes;
 
 	private string $root;
@@ -72,10 +72,8 @@ class Panel implements IBarPanel
 			return $this->size;
 		}
 
-		$size = [
-			'original' => 0,
-			'combined' => 0,
-		];
+		$original = 0;
+		$combined = 0;
 		$this->files = $this->sizes = [];
 
 		/**
@@ -88,49 +86,58 @@ class Panel implements IBarPanel
 			if (!isset($this->files[$group])) {
 				$this->files[$group] = [];
 			}
-			if (!isset($this->sizes[$group])) {
-				$this->sizes[$group] = ['.' => ['original' => 0, 'combined' => 0]];
-			}
 
-			$compilerCombinedSize = 0;
+			$groupSizes = $this->sizes[$group] ?? ['.' => ['original' => 0, 'combined' => 0]];
 
 			$generated = $compiler->generate();
 
-			if (null === $generated) {
+			if ($generated === null) {
+				$this->sizes[$group] = $groupSizes;
 				continue;
 			}
 
-			$generatedSize = filesize($compiler->getOutputDir() . DIRECTORY_SEPARATOR . $generated->getFileName());
-			$size['combined'] += $generatedSize;
+			$generatedSize = (int) filesize($compiler->getOutputDir() . DIRECTORY_SEPARATOR . $generated->getFileName());
+			$combined += $generatedSize;
 
-			$compilerCombinedSize += $generatedSize;
+			$groupOriginal = $groupSizes['.']['original'];
 
 			foreach ($generated->getSourceFiles() as $file) {
 				$extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
 				$file = str_replace('\\', DIRECTORY_SEPARATOR, (string) realpath($file));
+				$fileSize = (int) filesize($file);
 
 				if (!isset($this->files[$group][$extension])) {
 					$this->files[$group][$extension] = [];
-				}
-				if (!isset($this->sizes[$group][$extension])) {
-					$this->sizes[$group][$extension] = ['original' => 0, 'combined' => 0];
 				}
 
 				$this->files[$group][$extension][] = [
 					'name' => basename($file),
 					'full' => $file,
-					'size' => $fileSize = filesize($file),
+					'size' => $fileSize,
 				];
 
-				$size['original'] += $fileSize;
-				$this->sizes[$group][$extension]['original'] += $fileSize;
-				$this->sizes[$group]['.']['original'] += $fileSize;
+				$extensionSize = $groupSizes[$extension] ?? ['original' => 0, 'combined' => 0];
+				$groupSizes[$extension] = [
+					'original' => $extensionSize['original'] + $fileSize,
+					'combined' => $extensionSize['combined'],
+				];
+
+				$original += $fileSize;
+				$groupOriginal += $fileSize;
 			}
 
-			$this->sizes[$group]['.']['combined'] += $compilerCombinedSize;
+			$groupSizes['.'] = [
+				'original' => $groupOriginal,
+				'combined' => $groupSizes['.']['combined'] + $generatedSize,
+			];
+			$this->sizes[$group] = $groupSizes;
 		}
 
-		return $this->size = $size + ['ratio' => $size['original'] !== 0 ? ($size['combined'] / $size['original']) * 100 : 0];
+		return $this->size = [
+			'original' => $original,
+			'combined' => $combined,
+			'ratio' => $original !== 0 ? ($combined / $original) * 100 : 0.0,
+		];
 	}
 
 
@@ -173,7 +180,7 @@ class Panel implements IBarPanel
 
 		return '<span title="WebLoader">'
 			. '<svg viewBox="0 -50 600 600" style="vertical-align: bottom; width:1.23em; height:1.55em"><polygon fill="#1565C0" points="75.089,23.98 58.245,108.778 403.138,108.778 392.289,163.309 47.111,163.309 30.549,248.104 375.445,248.104 356.027,344.887 217.273,390.856 96.789,344.887 105.069,302.921 20.272,302.921 0,404.559 199.286,480.791 428.831,404.559 504.771,23.98"/></svg>'
-			. (new Filters())->bytes($this->size['combined'])
+			. new Filters()->bytes($this->size['combined'])
 		. '</span>';
 	}
 }

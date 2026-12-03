@@ -19,7 +19,7 @@
 		"psr-4": { "WebLoader\\Test\\": "tests/" }
 	},
 	"require": {
-		"php": "^8.3",
+		"php": "^8.5",
 		"nette/application": "^3.1",
 		"nette/di": "^3.0",
 		"nette/utils": "^4.0",
@@ -42,7 +42,7 @@
 		"nette/caching": "^3.1",
 		"nette/component-model": "^3.0",
 		"nette/http": "^3.0",
-		"nette/neon": "^3.0",
+		"nette/neon": "^4.0",
 		"nette/robot-loader": "^3.0 || ^4.0",
 		"wikimedia/less.php": "^5.0.0",
 		"scssphp/scssphp": "^2.0.0",
@@ -56,16 +56,23 @@
 		"phpstan/phpstan-mockery": "^2.0.0",
 		"tubalmartin/cssmin": "^4.1",
 		"tedivm/jshrink": "^1.3",
-		"slevomat/coding-standard": "^8.15"
+		"dresscode/dresscode": "^1.4"
 	},
 	"scripts": {
-		"phpstan": "@php ./vendor/bin/phpstan analyse --configuration ./phpstan/phpstan.neon --memory-limit 512M",
-		"tests": "@php ./vendor/bin/phpunit --configuration tests/phpunit.xml tests"
+		"phpstan": "@php ./vendor/bin/phpstan analyse --configuration .dev/phpstan/phpstan.neon --memory-limit 512M",
+		"tests": "@php ./vendor/bin/phpunit --configuration tests/phpunit.xml tests",
+		"cs": "@php ./vendor/bin/dresscode check",
+		"cs-fix": "@php ./vendor/bin/dresscode fix",
+		"qa": ["@cs", "@phpstan", "@tests"]
+	},
+	"scripts-descriptions": {
+		"cs":"Check coding style with DressCode",
+		"cs-fix": "Fix coding style with DressCode",
+		"qa": "Run coding style check, PHPStan and tests"
 	},
 	"config": {
 		"allow-plugins": {
-			"phpstan/extension-installer": true,
-			"dealerdirect/phpcodesniffer-composer-installer": true
+			"phpstan/extension-installer": true
 		}
 	}
 }

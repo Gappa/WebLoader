@@ -203,7 +203,7 @@ class Compiler
 
 		// apply filters
 		foreach ($this->filters as $filter) {
-			$content = call_user_func($filter, $content, $this);
+			$content = $filter($content, $this);
 		}
 
 		return $content;
@@ -214,12 +214,12 @@ class Compiler
 	{
 		$files = $this->collection->getFiles();
 
-		if (!count($files)) {
+		if ($files === []) {
 			return null;
 		}
 
 		if ($this->checkLastModified) {
-			$watchFiles = array_unique(array_merge($files, $this->collection->getWatchFiles()));
+			$watchFiles = array_unique([...$files, ...$this->collection->getWatchFiles()]);
 			$watchFiles = array_values($watchFiles);
 		} else {
 			$watchFiles = [];
@@ -262,7 +262,7 @@ class Compiler
 		$content = file_get_contents($file);
 
 		foreach ($this->fileFilters as $filter) {
-			$content = call_user_func($filter, $content, $this, $file);
+			$content = $filter($content, $this, $file);
 		}
 
 		return $content;

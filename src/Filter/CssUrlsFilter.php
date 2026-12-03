@@ -47,7 +47,7 @@ class CssUrlsFilter
 		$cssFile = Path::normalize($cssFile);
 
 		// inside document root
-		if (strncmp($cssFile, $this->docRoot, strlen($this->docRoot)) === 0) {
+		if (str_starts_with($cssFile, $this->docRoot)) {
 			$path = $this->basePath . substr(dirname($cssFile), strlen($this->docRoot)) . DIRECTORY_SEPARATOR . $url;
 		} else {
 			// outside document root we don't know

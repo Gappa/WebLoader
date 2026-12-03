@@ -32,17 +32,11 @@ class Extension extends CompilerExtension
 	public const DEFAULT_TEMP_PATH = 'webtemp';
 	public const EXTENSION_NAME = 'webloader';
 
-	private string $appDir;
-	private string $wwwDir;
-	private bool $debugMode;
 	private BatchCollection $batchCollection;
 
 
-	public function __construct(string $appDir, string $wwwDir, bool $debugMode)
+	public function __construct(private string $appDir, private string $wwwDir, private bool $debugMode)
 	{
-		$this->appDir = $appDir;
-		$this->wwwDir = $wwwDir;
-		$this->debugMode = $debugMode;
 		$this->batchCollection = new BatchCollection;
 	}
 
@@ -172,7 +166,7 @@ class Extension extends CompilerExtension
 			->setType(LoaderFactory::class)
 			->setArguments([$loaderFactoryTempPaths, $this->name]);
 
-		if (class_exists('Symfony\Component\Console\Command\Command')) {
+		if (class_exists(\Symfony\Component\Console\Command\Command::class)) {
 			$builder->addDefinition($this->prefix('generateCommand'))
 				->setType(GenerateCommand::class)
 				->addTag('kdyby.console.command');
@@ -347,14 +341,8 @@ class Extension extends CompilerExtension
 
 	private function extractBatchesFromExtensions(): void
 	{
-		// Extension batches
-		/**
-		 * @var array<IWebloaderAssetProvider> $batchProviders
-		 * @phpstan-ignore argument.templateType
-		 */
-		$batchProviders = $this->compiler->getExtensions(
-			IWebloaderAssetProvider::class // @phpstan-ignore argument.type
-		);
+		/** @var array<IWebloaderAssetProvider> $batchProviders */
+		$batchProviders = $this->compiler->getExtensions(IWebloaderAssetProvider::class);
 
 		if (empty($batchProviders)) {
 			return;

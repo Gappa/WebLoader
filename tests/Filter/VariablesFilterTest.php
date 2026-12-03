@@ -37,6 +37,6 @@ class VariablesFilterTest extends TestCase
 	public function testDelimiters(): void
 	{
 		$this->object->setDelimiter('[', ']');
-		$this->assertEquals('bar', call_user_func($this->object, '[foo]'));
+		$this->assertEquals('bar', ($this->object)('[foo]'));
 	}
 }
