@@ -33,7 +33,7 @@ Register the extension in your `config.neon`:
 
 ```neon
 extensions:
-	webloader: WebLoader\Nette\Extension(%appDir%, %wwwDir%, %debugMode%)
+	webloader: WebLoader\Nette\Extension(%wwwDir%, %debugMode%)
 
 services:
 	cssUrlsFilter: WebLoader\Filter\CssUrlsFilter(%wwwDir%)

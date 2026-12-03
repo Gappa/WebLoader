@@ -21,6 +21,8 @@ Changelog
 - Methods of the interfaces are declared without the `public` keyword (Nette coding standard); this does not
   affect implementations.
 - The `kdyby.console.command` tag of the generate command is removed.
+- `Extension` no longer takes `$appDir`: register it as `WebLoader\Nette\Extension(%wwwDir%, %debugMode%)`
+  (or `new Extension($wwwDir, $debugMode)`). `Diagnostics\Panel` has no constructor parameter.
 - An invalid entry in `files` / `watchFiles` (neither a path nor `{files, in|from}`) throws `CompilationException`
   instead of being silently ignored.
 - A filter that does not return a string throws `CompilationException` naming the filter, instead of a `TypeError`.
