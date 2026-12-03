@@ -16,6 +16,7 @@ use WebLoader\Exception\CompilationException;
 use WebLoader\Exception\FileNotFoundException;
 use WebLoader\File;
 use WebLoader\FileCollection;
+use WebLoader\Filter\LessFilter;
 
 
 /**
@@ -141,6 +142,39 @@ class CompilerTest extends TestCase
 		$this->assertSame([], $withoutMetadata->generate()?->getDependencies());
 
 		FileSystem::delete($metadataDir);
+	}
+
+
+	public function testImportsInvalidateTheOutput(): void
+	{
+		$dir = __DIR__ . '/temp/imports';
+		FileSystem::write("$dir/main.less", "@import 'partial.less';\na { color: @color; }\n");
+		FileSystem::write("$dir/partial.less", '@color: red;');
+		touch("$dir/main.less", time() - 100);
+		touch("$dir/partial.less", time() - 100);
+
+		$create = function () use ($dir): Compiler {
+			$files = new FileCollection($dir);
+			$files->addFile('main.less'); // no watchFiles
+			$compiler = Compiler::createCssCompiler($files, $dir, 'imports');
+			$compiler->addFileFilter(new LessFilter);
+			$compiler->setMetadataDir("$dir/metadata");
+			return $compiler;
+		};
+
+		$file = $create()->generate();
+		$this->assertNotNull($file);
+		$this->assertStringContainsString('color: red', FileSystem::read($file->getPath()));
+
+		// the next request: only the imported file changed
+		FileSystem::write("$dir/partial.less", '@color: blue;');
+		touch("$dir/partial.less", time() + 10);
+		$file = $create()->generate();
+
+		$this->assertNotNull($file);
+		$this->assertStringContainsString('color: blue', FileSystem::read($file->getPath()), 'A changed import must regenerate the output.');
+
+		FileSystem::delete($dir);
 	}
 
 

@@ -263,8 +263,12 @@ class Compiler
 	{
 		$name = $this->namingConvention->getFilename($files, $this);
 		$path = $this->outputDir . '/' . $name;
+
+		// the files imported during the last compilation (e.g. LESS/SCSS partials) invalidate the output too,
+		// so they do not have to be listed in watchFiles
+		$dependencies = $this->loadDependencies($name);
 		$lastModified = $this->checkLastModified
-			? $this->getLastModified($watchFiles)
+			? $this->getLastModified([...$watchFiles, ...$dependencies])
 			: 0;
 
 		if (!file_exists($path) || $lastModified > filemtime($path) || $this->debugging === true) {
@@ -272,8 +276,6 @@ class Compiler
 			$this->writeAtomically($path, $this->getContent($files));
 			$dependencies = array_values(array_diff(array_keys($this->dependencies), $files));
 			$this->saveDependencies($name, $dependencies);
-		} else {
-			$dependencies = $this->loadDependencies($name);
 		}
 
 		return new File($path, $files, $dependencies);
