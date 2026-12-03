@@ -79,7 +79,11 @@ abstract class WebLoader extends Control
 	 */
 	public function render(): void
 	{
-		if ($this->isRendered()) {
+		// the URL alone does not put the batch into the page (e.g. preload), so it is always printed
+		// and does not count as rendered; link and inline are printed only once per request
+		$isUrl = $this->renderMode === RenderMode::URL;
+
+		if (!$isUrl && $this->isRendered()) {
 			return;
 		}
 
@@ -95,7 +99,9 @@ abstract class WebLoader extends Control
 			RenderMode::INLINE => $this->getInlineElement($file),
 		};
 
-		$this->markAsRendered();
+		if (!$isUrl) {
+			$this->markAsRendered();
+		}
 
 		echo $output, PHP_EOL;
 	}
