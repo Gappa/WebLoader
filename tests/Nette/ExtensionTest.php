@@ -12,6 +12,7 @@ use WebLoader\Compiler as WebloaderCompiler;
 use WebLoader\Exception\CompilationException;
 use WebLoader\Nette\Extension;
 use WebLoader\Nette\LoaderFactory;
+use WebLoader\Nette\SymfonyConsole\GenerateCommand;
 use WebLoader\Path;
 use WebLoader\Test\Nette\fixtures\AssetProviderExtension;
 
@@ -248,6 +249,15 @@ class ExtensionTest extends TestCase
 			[$this->fixturesDir . '/extension.neon'],
 			['jsDefaults' => ['async' => true]],
 		);
+	}
+
+
+	public function testGenerateCommandIsRegistered(): void
+	{
+		$this->prepareContainer([$this->fixturesDir . '/extension.neon']);
+		$command = $this->container->getByType(GenerateCommand::class);
+
+		$this->assertSame('webloader:generate', $command->getName());
 	}
 
 
