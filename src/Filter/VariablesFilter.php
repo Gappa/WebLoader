@@ -21,9 +21,6 @@ class VariablesFilter
 	/** @param array<string, string> $variables */
 	public function __construct(private array $variables = [])
 	{
-		foreach ($variables as $key => $value) {
-			$this->$key = $value;
-		}
 	}
 
 
