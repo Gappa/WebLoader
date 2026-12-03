@@ -21,33 +21,50 @@ class Process
 		?string $cwd = null,
 		?array $env = null
 	): string {
-		$descriptorspec = [
-			0 => ['pipe', 'r'], // stdin
-			1 => ['pipe', 'w'], // stdout
-			2 => ['pipe', 'w'], // stderr
-		];
+		// temporary files instead of pipes: with pipes, a process writing more than the pipe buffer
+		// to one stream while we write or read another one blocks both sides forever
+		$stdinFile = self::createTempFile();
+		$stdoutFile = self::createTempFile();
+		$stderrFile = self::createTempFile();
+
+		if ($stdin !== null && $stdin !== '') {
+			fwrite($stdinFile, $stdin . PHP_EOL);
+			rewind($stdinFile);
+		}
 
 		$pipes = [];
-		$proc = proc_open($cmd, $descriptorspec, $pipes, $cwd, $env);
+		$proc = proc_open($cmd, [0 => $stdinFile, 1 => $stdoutFile, 2 => $stderrFile], $pipes, $cwd, $env);
 
 		if ($proc === false) {
 			throw new RuntimeException('Proc open failed');
 		}
 
-		if (!empty($stdin)) {
-			fwrite($pipes[0], $stdin . PHP_EOL);
-		}
-		fclose($pipes[0]);
-
-		$stdout = stream_get_contents($pipes[1]);
-		$stderr = stream_get_contents($pipes[2]);
-
 		$code = proc_close($proc);
 
+		rewind($stdoutFile);
+		rewind($stderrFile);
+		$stdout = (string) stream_get_contents($stdoutFile);
+		$stderr = (string) stream_get_contents($stderrFile);
+		fclose($stdinFile);
+		fclose($stdoutFile);
+		fclose($stderrFile);
+
 		if ($code !== 0) {
-			throw new RuntimeException((string) $stderr, $code);
+			throw new RuntimeException($stderr, $code);
 		}
 
-		return (string) $stdout;
+		return $stdout;
+	}
+
+
+	/** @return resource */
+	private static function createTempFile()
+	{
+		$file = tmpfile();
+		if ($file === false) {
+			throw new RuntimeException('Unable to create a temporary file.');
+		}
+
+		return $file;
 	}
 }

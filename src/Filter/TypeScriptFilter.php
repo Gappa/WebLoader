@@ -21,7 +21,7 @@ class TypeScriptFilter
 	/** @param array<string, string> $env */
 	public function __construct(private string $bin = 'tsc', array $env = [])
 	{
-		$this->env = $env + $_ENV;
+		$this->env = $env + getenv(); // $_ENV is empty with the common variables_order=GPCS
 		unset($this->env['argv'], $this->env['argc']);
 	}
 
