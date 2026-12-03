@@ -39,4 +39,15 @@ class VariablesFilterTest extends TestCase
 		$this->object->setDelimiter('[', ']');
 		$this->assertEquals('bar', ($this->object)('[foo]'));
 	}
+
+
+	public function testVariablesNamedAsInternalProperties(): void
+	{
+		$filter = new VariablesFilter([
+			'variables' => 'a',
+			'startVariable' => 'b',
+			'endVariable' => 'c',
+		]);
+		$this->assertSame('a b c', $filter('{{$variables}} {{$startVariable}} {{$endVariable}}'));
+	}
 }
