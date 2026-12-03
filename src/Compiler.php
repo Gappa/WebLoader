@@ -9,6 +9,7 @@ use WebLoader\Contract\IFileCollection;
 use WebLoader\Contract\IOutputNamingConvention;
 use WebLoader\Exception\FileNotFoundException;
 use WebLoader\Exception\InvalidArgumentException;
+use WebLoader\Exception\WebLoaderException;
 
 /**
  * Compiler
@@ -258,12 +259,31 @@ class Compiler
 			: 0;
 
 		if (!file_exists($path) || $lastModified > filemtime($path) || $this->debugging === true) {
-			// disabled: https://github.com/nette/safe-stream/pull/5
-			// $outPath = in_array('nette.safe', stream_get_wrappers(), true) ? 'nette.safe://' . $path : $path;
-			FileSystem::write($path, $this->getContent($files));
+			$this->writeAtomically($path, $this->getContent($files));
 		}
 
 		return new File($path, $files);
+	}
+
+
+	/**
+	 * Writes to a temporary file and renames it, so a concurrent request
+	 * never reads a half-written file (rename within one directory is atomic).
+	 */
+	private function writeAtomically(string $path, string $content): void
+	{
+		$tempPath = $path . '.' . bin2hex(random_bytes(6)) . '.tmp';
+		try {
+			FileSystem::write($tempPath, $content);
+			// native rename() replaces the target atomically; FileSystem::rename() deletes it first
+			if (!@rename($tempPath, $path)) { // @ - converted to exception
+				throw new WebLoaderException(sprintf("Unable to write file '%s'. %s", $path, error_get_last()['message'] ?? ''));
+			}
+		} finally {
+			if (is_file($tempPath)) {
+				@unlink($tempPath); // @ - best effort cleanup after a failure
+			}
+		}
 	}
 
 

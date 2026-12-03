@@ -97,6 +97,22 @@ class CompilerTest extends TestCase
 	}
 
 
+	public function testFileIsReplacedAtomically(): void
+	{
+		$this->object->enableDebugging(); // regenerate on every call
+		$path = $this->generateFile()->getPath();
+		clearstatcache();
+		$inode = fileinode($path);
+
+		$this->generateFile();
+		clearstatcache();
+
+		// a new file renamed over the old one, not the old one rewritten in place
+		$this->assertNotSame($inode, fileinode($path));
+		$this->assertSame([], glob(__DIR__ . '/temp/*.tmp'), 'No temporary files may be left behind.');
+	}
+
+
 	public function testSetOutDir(): void
 	{
 		$this->expectException(FileNotFoundException::class);
