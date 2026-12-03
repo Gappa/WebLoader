@@ -1,117 +1,236 @@
 ﻿WebLoader
-=======================
+=========
 
-Component for CSS and JS files loading.
+Combines, filters and caches CSS and JS files for [Nette Framework](https://nette.org) applications.
 
-Author: [Jan Marek](https://github.com/janmarek)
-Licence: MIT
+Original author: [Jan Marek](https://github.com/janmarek), maintained by [Gappa](https://github.com/Gappa). License: MIT.
 
-Updated for Nette 3/3.1 and PHP 8.0 by [Gappa](https://github.com/Gappa).
+Requirements: PHP 8.5+, Nette 3.2+.
 
-Example
--------
 
-Control factory in Nette presenter:
+Installation
+------------
 
-```php
-<?php
-
-protected function createComponentCss()
-{
-	$files = new WebLoader\FileCollection(WWW_DIR . '/css');
-	$files->addFiles(array(
-		'style.css',
-		WWW_DIR . '/colorbox/colorbox.css',
-	));
-
-	$files->addWatchFiles(Finder::findFiles('*.css', '*.less')->in(WWW_DIR . '/css'));
-
-	$compiler = WebLoader\Compiler::createCssCompiler($files, WWW_DIR . '/temp');
-
-	$compiler->addFilter(new WebLoader\Filter\VariablesFilter(array('foo' => 'bar')));
-	$compiler->addFilter(function ($code) {
-		return cssmin::minify($code, "remove-last-semicolon");
-	});
-
-	$control = new WebLoader\Nette\CssLoader($compiler, '/webtemp');
-	$control->setMedia('screen');
-
-	return $control;
-}
+```
+composer require janmarek/webloader
 ```
 
-Template:
+Optional packages, depending on the filters you use:
 
-```html
-{control css}
-```
+| Package | For |
+|---|---|
+| `tubalmartin/cssmin` | `CssMinFilter` |
+| `tedivm/jshrink` | `JsMinFilter` |
+| `wikimedia/less.php` | `LessFilter` |
+| `scssphp/scssphp` | `ScssFilter` |
+| `symfony/console` | `webloader:generate` command |
 
-Example with Nette Framework extension used
--------------------------------------------
 
-Configuration in `app/config/config.neon`:
+Configuration
+-------------
 
-```html
+Register the extension in your `config.neon`:
+
+```neon
 extensions:
-	webloader: WebLoader\Nette\Extension
+	webloader: WebLoader\Nette\Extension(%appDir%, %wwwDir%, %debugMode%)
 
 services:
-	wlCssFilter: WebLoader\Filter\CssUrlsFilter(%wwwDir%)
+	cssUrlsFilter: WebLoader\Filter\CssUrlsFilter(%wwwDir%)
 	lessFilter: WebLoader\Filter\LessFilter
-	jwlCssMinFilter: Joseki\Webloader\CssMinFilter
+	cssMinFilter: WebLoader\Filter\CssMinFilter(ignoreMinified: true)
+	jsMinFilter: WebLoader\Filter\JsMinFilter(ignoreMinified: true)
 
 webloader:
 	css:
 		default:
 			files:
 				- style.css
-				- {files: ["*.css", "*.less"], from: %appDir%/presenters} # Nette\Utils\Finder support
-			filters:
-				- @jwlCssMinFilter
+				- {files: ["*.css", "*.less"], from: components}   # Nette\Utils\Finder
 			fileFilters:
 				- @lessFilter
-				- @wlCssFilter
-			watchFiles:		# only watch modify file
-				- {files: ["*.css", "*.less"], from: css}
-				- {files: ["*.css", "*.less"], in: css}
+				- @cssUrlsFilter
+				- @cssMinFilter
+			watchFiles:   # files that are not loaded, but invalidate the batch, e.g. LESS imports
+				- {files: ["*.less"], in: partials}
 
 	js:
 		default:
 			files:
-				- %appDir%/../libs/nette/nette/client-side/netteForms.js
+				- %wwwDir%/js/netteForms.js
 				- web.js
+			fileFilters:
+				- @jsMinFilter
 ```
 
-For older versions of Nette, you have to register the extension in `app/bootstrap.php`:
+Each batch (`css: default`, `js: default`, ...) is compiled into one file in `tempDir`. Relative paths in `files`
+and `watchFiles` are resolved against `sourceDir`.
 
-```php
-$webloaderExtension = new \WebLoader\Nette\Extension();
-$webloaderExtension->install($configurator);
+### Batch options
+
+Every option can be set per batch, or for all batches of a type in `cssDefaults` / `jsDefaults`:
+
+| Option | Default | |
+|---|---|---|
+| `sourceDir` | `%wwwDir%/css`, `%wwwDir%/js` | base directory of relative paths |
+| `tempDir` | `%wwwDir%/webtemp` | where the generated files are written, must exist and be writable |
+| `tempPath` | `webtemp` | URL path of `tempDir`, relative to the base path |
+| `files` | `[]` | files to load, paths or `{files: [...], from/in: dir, exclude: [...]}` |
+| `watchFiles` | `[]` | files that invalidate the batch when changed, not loaded |
+| `filters` | `[]` | filters applied to the joined content of the batch |
+| `fileFilters` | `[]` | filters applied to each file separately |
+| `checkLastModified` | `true` | regenerate when a file or watch file changes |
+| `debug` | `false` | regenerate on every request |
+| `async`, `defer` | `false` | attributes of the `<script>` element |
+| `nonce` | `null` | CSP nonce; taken from the `Content-Security-Policy` header when not set |
+| `absoluteUrl` | `false` | absolute URLs instead of paths |
+| `namingConvention` | default convention | service naming the generated files, `IOutputNamingConvention` |
+
+```neon
+webloader:
+	jsDefaults:
+		defer: true
+	js:
+		default:
+			files: [web.js]
+		analytics:
+			files: [analytics.js]
+			defer: false   # a batch can override the defaults, including with false
 ```
 
-Usage in `app/presenters/BasePresenter.php`:
+`debugger: true` (default `%debugMode%`) adds a Tracy panel with the loaded files and their sizes.
+
+
+Usage
+-----
+
+Create the components from `LoaderFactory`:
 
 ```php
-	/** @var \WebLoader\Nette\LoaderFactory @inject */
-	public $webLoader;
+use Nette\DI\Attributes\Inject;
+use WebLoader\Nette\CssLoader;
+use WebLoader\Nette\JavaScriptLoader;
+use WebLoader\Nette\LoaderFactory;
 
-	/** @return CssLoader */
-	protected function createComponentCss()
+abstract class BasePresenter extends Nette\Application\UI\Presenter
+{
+	#[Inject]
+	public LoaderFactory $webLoader;
+
+
+	protected function createComponentCss(): CssLoader
 	{
 		return $this->webLoader->createCssLoader('default');
 	}
 
-	/** @return JavaScriptLoader */
-	protected function createComponentJs()
+
+	protected function createComponentJs(): JavaScriptLoader
 	{
 		return $this->webLoader->createJavaScriptLoader('default');
 	}
+}
+```
+
+```latte
+{control css}          {* <link rel="stylesheet" type="text/css" href="/webtemp/default-5b0ef1e930d8.css?1796284499"> *}
+{control js}           {* <script defer src="/webtemp/default-7b8adc8e2075.js?1796284499"></script> *}
+{control css:inline}   {* <style>...</style> *}
+{control css:url}      {* only the URL, e.g. for <link rel="preload"> *}
+```
+
+`createCssLoader($name, appendLastModified: false)` leaves out the `?timestamp` query. `CssLoader` also has
+`setMedia()`, `setTitle()`, `setType()` and `setAlternate()`.
+
+**A batch is printed only once per request.** When several components want the same batch (e.g. every card in a list
+renders the styles of the card), only the first one prints the `<link>` or the inline content, the others print
+nothing. The URL (`{control css:url}`) is printed every time and does not count as rendered.
+
+
+Filters
+-------
+
+A filter is any callable. `filters` get `(string $code, Compiler $compiler)`, `fileFilters` get
+`(string $code, Compiler $compiler, string $file)` and run in the order given.
+
+| Filter | |
+|---|---|
+| `CssUrlsFilter($docRoot, $basePath = '/')` | rewrites relative `url()` to absolute paths (file filter) |
+| `Nette\CssUrlFilter($docRoot, IRequest)` | the same with the base path of the current request |
+| `CssMinFilter(ignoreMinified: false)` | minifies CSS; with `ignoreMinified`, `*.min.css` files are kept as they are |
+| `JsMinFilter(ignoreMinified: false)` | minifies JS; with `ignoreMinified`, `*.min.js` files are kept as they are |
+| `LessFilter` | compiles `*.less` files with less.php (file filter) |
+| `LessBinFilter($bin = 'lessc', $env = [])` | compiles `*.less` files with the `lessc` binary (file filter) |
+| `ScssFilter` | compiles `*.scss` files with scssphp (file filter) |
+| `StylusFilter($bin = 'stylus')` | compiles `*.styl` files with the `stylus` binary (file filter) |
+| `TypeScriptFilter($bin = 'tsc', $env = [], $target = 'ES2020')` | compiles `*.ts` files with `tsc` (file filter) |
+| `VariablesFilter(['name' => 'value'])` | replaces `{{$name}}`, delimiters can be changed by `setDelimiter()` |
+
+Filters that compile a file (LESS, SCSS) should come first in `fileFilters`, so that the following ones (URLs,
+minification) get CSS.
+
+
+Generated files
+---------------
+
+With the DI extension the file name is `<batch>-<hash>.<css|js>`, where the hash changes with the list of files, the watch files and their
+modification times, so browsers never use an outdated cached version. A batch is regenerated when a file or a watch
+file is newer than the generated file (`checkLastModified`), always in `debug` mode. Files are written atomically.
+
+To generate all batches ahead, e.g. during a deploy, register the command in your Symfony Console application
+(with [contributte/console](https://github.com/contributte/console) it is found automatically):
+
+```
+php bin/console webloader:generate           # generates outdated batches
+php bin/console webloader:generate --force   # regenerates all of them
 ```
 
 
-Template:
+Batches from other extensions
+-----------------------------
 
-```html
-{control css}
-{control js}
+A DI extension can provide its own batches by implementing `IWebloaderAssetProvider`:
+
+```php
+final class GalleryExtension extends Nette\DI\CompilerExtension implements WebLoader\Contract\IWebloaderAssetProvider
+{
+	public function getWebloaderAssets(): array
+	{
+		return [
+			'css' => ['gallery' => ['files' => [__DIR__ . '/assets/gallery.css']]],
+			'js' => ['gallery' => ['files' => [__DIR__ . '/assets/gallery.js'], 'defer' => true]],
+		];
+	}
+}
 ```
+
+Only `css` and `js` batches can be provided; the defaults belong to the application config.
+
+
+Without the DI extension
+------------------------
+
+The compiler can be used on its own:
+
+```php
+$files = new WebLoader\FileCollection(__DIR__ . '/www/css');
+$files->addFiles(['style.css', 'print.css']);
+$files->addWatchFiles(Nette\Utils\Finder::findFiles('*.less')->from(__DIR__ . '/www/css'));
+
+$compiler = WebLoader\Compiler::createCssCompiler($files, __DIR__ . '/www/webtemp', 'default');
+$compiler->addFileFilter(new WebLoader\Filter\LessFilter);
+$compiler->addFileFilter(new WebLoader\Filter\CssMinFilter);
+
+$file = $compiler->generate();   // WebLoader\File|null
+echo $file?->getFileName();
+```
+
+
+Development
+-----------
+
+```
+composer qa       # coding style (DressCode), PHPStan and tests
+composer cs-fix   # fixes the coding style
+```
+
+See [CHANGELOG.md](CHANGELOG.md) for the changes between versions.
