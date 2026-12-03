@@ -160,6 +160,19 @@ class ExtensionTest extends TestCase
 	}
 
 
+	public function testBatchFalseOverridesDefaults(): void
+	{
+		$this->prepareContainer([
+			$this->fixturesDir . '/extension.neon',
+			$this->fixturesDir . '/extensionBatchOverridesDefaults.neon',
+		]);
+		$this->assertFalse($this->container->getService('webloader.jsDefaultCompiler')->isAsync());
+		$this->assertFalse($this->container->getService('webloader.jsDefaultCompiler')->isDefer());
+		$this->assertTrue($this->container->getService('webloader.jsExcludeCompiler')->isAsync());
+		$this->assertTrue($this->container->getService('webloader.jsExcludeCompiler')->isDefer());
+	}
+
+
 	public function testExtensionName(): void
 	{
 		$class = 'ExtensionNameServiceContainer';
