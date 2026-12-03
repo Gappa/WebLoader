@@ -28,7 +28,7 @@ class StylusFilter
 		$file = (string) $file;
 
 		if (pathinfo($file, PATHINFO_EXTENSION) === 'styl') {
-			$cmd = $this->bin . ($this->compress ? ' -c' : '') . ($this->includeCss ? ' --include-css' : '') . ' -I ' . pathinfo($file, PATHINFO_DIRNAME);
+			$cmd = $this->bin . ($this->compress ? ' -c' : '') . ($this->includeCss ? ' --include-css' : '') . ' -I ' . escapeshellarg(pathinfo($file, PATHINFO_DIRNAME));
 			try {
 				$code = Process::run($cmd, $code);
 			} catch (\RuntimeException $e) {
