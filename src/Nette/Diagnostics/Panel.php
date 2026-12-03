@@ -37,14 +37,9 @@ class Panel implements IBarPanel
 	/** @var array<string, array<string, array{original: int, combined: int}>> */
 	private array $sizes;
 
-	private string $root;
 
-
-	public function __construct(?string $appDir = null)
+	public function __construct()
 	{
-		$this->root = $appDir
-			? str_replace('\\', DIRECTORY_SEPARATOR, (string) realpath(dirname($appDir)))
-			: '';
 		Debugger::getBar()->addPanel($this);
 	}
 

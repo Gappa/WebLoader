@@ -74,7 +74,7 @@ class ExtensionTest extends TestCase
 			};
 		}
 
-		$extension = new Extension($this->appDir, $this->wwwDir, $this->debugMode);
+		$extension = new Extension($this->wwwDir, $this->debugMode);
 		$extension->install($configurator);
 
 		$this->container = @$configurator->createContainer(); // sends header X-Powered-By, ...
@@ -290,7 +290,7 @@ class ExtensionTest extends TestCase
 		$configurator->setTempDirectory($this->tempDir);
 		$configurator->addParameters(['container' => ['class' => $class]]);
 		$configurator->onCompile[] = function (Configurator $configurator, Compiler $compiler) {
-			$extension = new Extension($this->appDir, $this->wwwDir, $this->debugMode);
+			$extension = new Extension($this->wwwDir, $this->debugMode);
 			$compiler->addExtension('Foo', $extension);
 		};
 		$configurator->addConfig($this->fixturesDir . '/extensionName.neon');

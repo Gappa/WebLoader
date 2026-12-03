@@ -62,7 +62,6 @@ class Extension extends CompilerExtension
 
 
 	public function __construct(
-		private string $appDir,
 		private string $wwwDir,
 		private bool $debugMode,
 	) {
@@ -161,8 +160,7 @@ class Extension extends CompilerExtension
 
 		if ($config['debugger']) {
 			$builder->addDefinition($this->prefix('tracyPanel'))
-				->setType(Panel::class)
-				->setArguments([$this->appDir]);
+				->setType(Panel::class);
 		}
 
 		$builder->parameters['webloader'] = $config;
