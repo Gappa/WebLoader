@@ -199,11 +199,52 @@ so they are known also when the file is not compiled in the request.
 | `LessBinFilter($bin = 'lessc', $env = [])` | compiles `*.less` files with the `lessc` binary (file filter) |
 | `ScssFilter` | compiles `*.scss` files with scssphp (file filter) |
 | `StylusFilter($bin = 'stylus')` | compiles `*.styl` files with the `stylus` binary (file filter) |
+| `EsbuildFilter($bin = 'esbuild', bundle: true, minify: false, ...)` | bundles JS/TS files with their `import`s by esbuild (file filter), see below |
 | `TypeScriptFilter($bin = 'tsc', $env = [], $target = 'ES2020')` | compiles `*.ts` files with `tsc` (file filter) |
 | `VariablesFilter(['name' => 'value'])` | replaces `{{$name}}`, delimiters can be changed by `setDelimiter()` |
 
 Filters that compile a file (LESS, SCSS) should come first in `fileFilters`, so that the following ones (URLs,
 minification) get CSS. `CssMinFilter`, `JsMinFilter` and `VariablesFilter` work as both kinds.
+
+
+### Bundling JavaScript with esbuild
+
+`EsbuildFilter` does for JavaScript what `@import` does in LESS: the imported modules (also from `node_modules`)
+are joined into the file, and changes in them regenerate the batch. It needs the
+[esbuild](https://esbuild.github.io) binary, a single executable without dependencies:
+
+```
+npm install --save-dev esbuild                 # node_modules/.bin/esbuild
+curl -fsSL https://esbuild.github.io/dl/latest | sh   # or just download ./esbuild for the current platform
+```
+
+```js
+// www/js/web.js
+import { initGallery } from './gallery.js';
+import naja from 'naja';
+initGallery();
+naja.initialize();
+```
+
+```neon
+services:
+	esbuild: WebLoader\Filter\EsbuildFilter(%appDir%/../node_modules/.bin/esbuild, minify: true)
+
+webloader:
+	js:
+		default:
+			files: [web.js]   # only the entry points, not the imported modules
+			fileFilters: [@esbuild]
+			defer: true
+```
+
+The parameters are the path to the binary, `bundle` (`false` only transforms and minifies the file, e.g. instead of
+`JsMinFilter`), `minify`, `format` (`iife` by default when bundling, `esm` for `module: true`), `target` (`es2020`),
+`options` with other command line options (e.g. `['--external:jquery', '--sourcemap=inline']`) and `env`.
+TypeScript (`.ts`, `.tsx`) and JSX are compiled too.
+
+When bundling, the file is wrapped in a function, so its top-level functions and variables are no longer global.
+Old scripts relying on that should stay in a batch without the filter, or be minified with `bundle: false`.
 
 
 Generated files

@@ -26,6 +26,9 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
 
+      - name: Install esbuild (EsbuildFilter tests)
+        run: npm install --global esbuild@0.28.2
+
       - name: Install dependencies
         run: composer update --no-interaction --no-progress --prefer-dist ${{ matrix.dependencies == 'lowest' && '--prefer-lowest' || '' }}
 
