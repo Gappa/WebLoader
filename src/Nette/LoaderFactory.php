@@ -58,7 +58,7 @@ class LoaderFactory
 		return new CssLoader(
 			$compiler,
 			$this,
-			$this->formatTempPath($name, $compiler->isAbsoluteUrl()),
+			$this->formatTempPath('css', $name, $compiler->isAbsoluteUrl()),
 			$appendLastModified,
 		);
 	}
@@ -72,16 +72,18 @@ class LoaderFactory
 		return new JavaScriptLoader(
 			$compiler,
 			$this,
-			$this->formatTempPath($name, $compiler->isAbsoluteUrl()),
+			$this->formatTempPath('js', $name, $compiler->isAbsoluteUrl()),
 			$appendLastModified,
 		);
 	}
 
 
-	private function formatTempPath(string $name, bool $absoluteUrl = false): string
+	private function formatTempPath(string $type, string $name, bool $absoluteUrl = false): string
 	{
 		$lName = strtolower($name);
-		$tempPath = $this->tempPaths[$lName] ?? Extension::DEFAULT_TEMP_PATH;
+		$tempPath = $this->tempPaths[$type . '.' . $lName]
+			?? $this->tempPaths[$lName] // BC: keys without type
+			?? Extension::DEFAULT_TEMP_PATH;
 		$method = $absoluteUrl ? 'getBaseUrl' : 'getBasePath';
 		return rtrim($this->httpRequest->getUrl()->withoutUserInfo()->{$method}(), '/') . '/' . $tempPath;
 	}

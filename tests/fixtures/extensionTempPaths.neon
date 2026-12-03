@@ -1,0 +1,7 @@
+webloader:
+  css:
+    default:
+      tempPath: css-temp
+  js:
+    default:
+      tempPath: js-temp

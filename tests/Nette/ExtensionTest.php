@@ -10,6 +10,7 @@ use Nette\Utils\Finder;
 use PHPUnit\Framework\TestCase;
 use WebLoader\Compiler as WebloaderCompiler;
 use WebLoader\Nette\Extension;
+use WebLoader\Nette\LoaderFactory;
 use WebLoader\Path;
 
 class ExtensionTest extends TestCase
@@ -170,6 +171,19 @@ class ExtensionTest extends TestCase
 		$this->assertFalse($this->container->getService('webloader.jsDefaultCompiler')->isDefer());
 		$this->assertTrue($this->container->getService('webloader.jsExcludeCompiler')->isAsync());
 		$this->assertTrue($this->container->getService('webloader.jsExcludeCompiler')->isDefer());
+	}
+
+
+	public function testTempPathPerBatchType(): void
+	{
+		$this->prepareContainer([
+			$this->fixturesDir . '/extension.neon',
+			$this->fixturesDir . '/extensionTempPaths.neon',
+		]);
+		$factory = $this->container->getByType(LoaderFactory::class);
+
+		$this->assertStringEndsWith('/css-temp', $factory->createCssLoader('default')->getTempPath());
+		$this->assertStringEndsWith('/js-temp', $factory->createJavaScriptLoader('default')->getTempPath());
 	}
 
 
