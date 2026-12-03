@@ -364,10 +364,21 @@ class Extension extends CompilerExtension
 
 		foreach ($batchProviders as $batchProvider) {
 			$assets = $batchProvider->getWebloaderAssets();
-			$schemaProcessor->process($this->getConfigSchema(), $assets);
 
-			foreach ($assets as $type => $batches) {
-				foreach ($batches as $name => $batch) {
+			$unsupported = array_diff(array_keys($assets), ['css', 'js']);
+			if ($unsupported !== []) {
+				throw new CompilationException(sprintf(
+					"Asset provider %s may define only 'css' and 'js' batches, '%s' given; defaults belong to the application config.",
+					$batchProvider::class,
+					implode("', '", $unsupported),
+				));
+			}
+
+			// normalized the same way as the batches from the application config
+			$normalized = json_decode((string) json_encode($schemaProcessor->process($this->getConfigSchema(), $assets)), true);
+
+			foreach (['css', 'js'] as $type) {
+				foreach ($normalized[$type] ?? [] as $name => $batch) {
 					$this->batchCollection->addBatch($type, $name, $batch);
 				}
 			}

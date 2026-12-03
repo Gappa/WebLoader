@@ -9,9 +9,11 @@ use Nette\DI\Container;
 use Nette\Utils\Finder;
 use PHPUnit\Framework\TestCase;
 use WebLoader\Compiler as WebloaderCompiler;
+use WebLoader\Exception\CompilationException;
 use WebLoader\Nette\Extension;
 use WebLoader\Nette\LoaderFactory;
 use WebLoader\Path;
+use WebLoader\Test\Nette\fixtures\AssetProviderExtension;
 
 class ExtensionTest extends TestCase
 {
@@ -33,8 +35,11 @@ class ExtensionTest extends TestCase
 	}
 
 
-	/** @param list<string> $configFiles */
-	private function prepareContainer(array $configFiles): void
+	/**
+	 * @param list<string> $configFiles
+	 * @param array<string, array<mixed>>|null $providedAssets assets of an IWebloaderAssetProvider extension
+	 */
+	private function prepareContainer(array $configFiles, ?array $providedAssets = null): void
 	{
 		$finder = Finder::findFiles('*')
 			->exclude('.gitignore')
@@ -57,6 +62,14 @@ class ExtensionTest extends TestCase
 			'fixturesDir' => $this->fixturesDir,
 			'tempDir' => $this->tempDir,
 		]);
+
+		if ($providedAssets !== null) {
+			// the container cache key does not see the extension, so each set of assets needs its own class
+			$configurator->addParameters(['container' => ['class' => 'ProviderContainer' . md5(serialize($providedAssets))]]);
+			$configurator->onCompile[] = function (Configurator $configurator, Compiler $compiler) use ($providedAssets): void {
+				$compiler->addExtension('provider', new AssetProviderExtension($providedAssets));
+			};
+		}
 
 		$extension = new Extension($this->appDir, $this->wwwDir, $this->debugMode);
 		$extension->install($configurator);
@@ -210,6 +223,31 @@ class ExtensionTest extends TestCase
 		foreach (glob($this->tempDir . '/{default,exclude}-*', GLOB_BRACE) ?: [] as $file) {
 			unlink($file);
 		}
+	}
+
+
+	public function testBatchFromAssetProvider(): void
+	{
+		$this->prepareContainer(
+			[$this->fixturesDir . '/extension.neon'],
+			['js' => ['provided' => ['files' => ['a.txt'], 'async' => true]]],
+		);
+		$compiler = $this->container->getService('webloader.jsProvidedCompiler');
+
+		$this->assertTrue($compiler->isAsync());
+		$this->assertFalse($compiler->isDefer(), 'Unset values must come from the defaults.');
+		$this->assertSame([Path::normalize($this->fixturesDir . '/a.txt')], $compiler->getFileCollection()->getFiles());
+	}
+
+
+	public function testAssetProviderCannotDefineDefaults(): void
+	{
+		$this->expectException(CompilationException::class);
+		$this->expectExceptionMessage("may define only 'css' and 'js' batches, 'jsDefaults' given");
+		$this->prepareContainer(
+			[$this->fixturesDir . '/extension.neon'],
+			['jsDefaults' => ['async' => true]],
+		);
 	}
 
 
