@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace WebLoader\Filter;
 
 use WebLoader\Compiler;
+use WebLoader\Exception\WebLoaderException;
+
 
 /**
  * Stylus filter
@@ -18,8 +20,9 @@ class StylusFilter
 	public bool $includeCss = false;
 
 
-	public function __construct(private string $bin = 'stylus')
-	{
+	public function __construct(
+		private string $bin = 'stylus',
+	) {
 	}
 
 
@@ -32,7 +35,7 @@ class StylusFilter
 			try {
 				$code = Process::run($cmd, $code);
 			} catch (\RuntimeException $e) {
-				throw new \WebLoader\Exception\WebLoaderException('Stylus Filter Error', 0, $e);
+				throw new WebLoaderException('Stylus Filter Error', 0, $e);
 			}
 		}
 

@@ -14,6 +14,7 @@ use Nette\Schema\Processor;
 use Nette\Schema\Schema;
 use Nette\Utils\FileInfo;
 use Nette\Utils\Finder;
+use Symfony\Component\Console\Command\Command;
 use WebLoader\BatchCollection;
 use WebLoader\Compiler as WebloaderCompiler;
 use WebLoader\Contract\IWebloaderAssetProvider;
@@ -24,6 +25,7 @@ use WebLoader\Exception\FileNotFoundException;
 use WebLoader\FileCollection;
 use WebLoader\Nette\Diagnostics\Panel;
 use WebLoader\Nette\SymfonyConsole\GenerateCommand;
+
 
 /**
  * @author Jan Marek
@@ -36,8 +38,11 @@ class Extension extends CompilerExtension
 	private BatchCollection $batchCollection;
 
 
-	public function __construct(private string $appDir, private string $wwwDir, private bool $debugMode)
-	{
+	public function __construct(
+		private string $appDir,
+		private string $wwwDir,
+		private bool $debugMode,
+	) {
 		$this->batchCollection = new BatchCollection;
 	}
 
@@ -178,7 +183,7 @@ class Extension extends CompilerExtension
 			->setType(LoaderFactory::class)
 			->setArguments([$loaderFactoryTempPaths, $this->name]);
 
-		if (class_exists(\Symfony\Component\Console\Command\Command::class)) {
+		if (class_exists(Command::class)) {
 			$builder->addDefinition($this->prefix('generateCommand'))
 				->setType(GenerateCommand::class);
 		}
@@ -186,10 +191,7 @@ class Extension extends CompilerExtension
 
 
 	/**
-	 * @param ContainerBuilder $builder
-	 * @param string $name
 	 * @param array<int|string, mixed> $config
-	 * @return void
 	 * @throws FileNotFoundException
 	 */
 	private function addWebLoader(ContainerBuilder $builder, string $name, array $config): void
@@ -275,7 +277,6 @@ class Extension extends CompilerExtension
 
 	/**
 	 * @param array<int|string, mixed> $filesConfig
-	 * @param string $sourceDir
 	 * @return array<int|string, mixed>
 	 * @throws FileNotFoundException
 	 */

@@ -11,6 +11,7 @@ use WebLoader\Exception\FileNotFoundException;
 use WebLoader\Exception\InvalidArgumentException;
 use WebLoader\Exception\WebLoaderException;
 
+
 /**
  * Compiler
  *
@@ -41,8 +42,7 @@ class Compiler
 		IOutputNamingConvention $convention,
 		string $outputDir,
 		private readonly string $name,
-	)
-	{
+	) {
 		$this->collection = $files;
 		$this->namingConvention = $convention;
 		$this->setOutputDir($outputDir);

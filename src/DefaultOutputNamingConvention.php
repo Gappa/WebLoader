@@ -6,6 +6,7 @@ namespace WebLoader;
 
 use WebLoader\Contract\IOutputNamingConvention;
 
+
 /**
  * DefaultNamingConvention
  *

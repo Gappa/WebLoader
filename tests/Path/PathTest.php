@@ -1,10 +1,12 @@
 <?php
+
 declare(strict_types=1);
 
 namespace WebLoader\Test\Path;
 
 use PHPUnit\Framework\TestCase;
 use WebLoader\Path;
+
 
 class PathTest extends TestCase
 {

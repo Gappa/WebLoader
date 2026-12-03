@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace WebLoader\Filter;
@@ -6,6 +7,7 @@ namespace WebLoader\Filter;
 use Less_Parser;
 use Nette\SmartObject;
 use WebLoader\Compiler;
+
 
 /**
  * Less CSS filter

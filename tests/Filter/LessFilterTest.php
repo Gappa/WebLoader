@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace WebLoader\Test\Filter;
@@ -9,6 +10,7 @@ use WebLoader\DefaultOutputNamingConvention;
 use WebLoader\FileCollection;
 use WebLoader\Filter\LessFilter;
 
+
 class LessFilterTest extends TestCase
 {
 	private LessFilter $filter;
@@ -17,18 +19,18 @@ class LessFilterTest extends TestCase
 
 	protected function setUp(): void
 	{
-		$this->filter = new LessFilter();
+		$this->filter = new LessFilter;
 
 		$files = new FileCollection(__DIR__ . '/../fixtures');
 		@mkdir($outputDir = __DIR__ . '/../temp/');
-		$this->compiler = new Compiler($files, new DefaultOutputNamingConvention(), $outputDir, 'test');
+		$this->compiler = new Compiler($files, new DefaultOutputNamingConvention, $outputDir, 'test');
 	}
 
 
 	public function testReplace(): void
 	{
 		$file = __DIR__ . '/../fixtures/style.less';
-		$minified = $this->filter->__invoke(
+		$minified = ($this->filter)(
 			(string) file_get_contents($file),
 			$this->compiler,
 			$file
@@ -42,7 +44,7 @@ class LessFilterTest extends TestCase
 	{
 		// e.g. the output of VariablesFilter used as a file filter before LessFilter
 		$code = "@import 'style2.less';\na { color: @textRed; width: 42px; background: url(img/x.png); }";
-		$css = $this->filter->__invoke($code, $this->compiler, __DIR__ . '/../fixtures/style.less');
+		$css = ($this->filter)($code, $this->compiler, __DIR__ . '/../fixtures/style.less');
 
 		$this->assertStringContainsString('width: 42px', $css, 'The given code must be compiled, not the file.');
 		$this->assertStringContainsString('color: #be2025', $css, 'Imports relative to the file must work.');

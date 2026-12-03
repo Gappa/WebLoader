@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace WebLoader\Filter;
@@ -6,12 +7,12 @@ namespace WebLoader\Filter;
 use tubalmartin\CssMin\Minifier;
 use WebLoader\Compiler;
 
+
 readonly class CssMinFilter
 {
 	public function __construct(
 		private bool $ignoreMinified = false,
-	)
-	{
+	) {
 	}
 
 

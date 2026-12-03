@@ -1,11 +1,13 @@
 <?php
+
 declare(strict_types=1);
 
 namespace WebLoader\Test;
 
-use WebLoader\BatchCollection;
 use PHPUnit\Framework\TestCase;
+use WebLoader\BatchCollection;
 use WebLoader\Exception\BatchAlreadyExistsException;
+
 
 class BatchCollectionTest extends TestCase
 {
@@ -14,7 +16,7 @@ class BatchCollectionTest extends TestCase
 
 	protected function setUp(): void
 	{
-		$this->batchCollection = new BatchCollection();
+		$this->batchCollection = new BatchCollection;
 	}
 
 

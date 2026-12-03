@@ -10,6 +10,7 @@ use WebLoader\Compiler;
 use WebLoader\Enum\RenderMode;
 use WebLoader\File;
 
+
 /**
  * Web loader
  *
@@ -19,6 +20,7 @@ use WebLoader\File;
 abstract class WebLoader extends Control
 {
 	private RenderMode $renderMode = RenderMode::LINK;
+
 
 	public function __construct(
 		protected Compiler $compiler,

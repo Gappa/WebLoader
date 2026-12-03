@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace WebLoader\Test\Nette;
@@ -11,6 +12,7 @@ use WebLoader\Compiler;
 use WebLoader\FileCollection;
 use WebLoader\Nette\CssLoader;
 use WebLoader\Nette\LoaderFactory;
+
 
 class WebLoaderTest extends TestCase
 {

@@ -6,6 +6,7 @@ namespace WebLoader\Filter;
 
 use RuntimeException;
 
+
 /**
  * Simple process wrapper
  *
@@ -19,8 +20,9 @@ class Process
 		string $cmd,
 		?string $stdin = null,
 		?string $cwd = null,
-		?array $env = null
-	): string {
+		?array $env = null,
+	): string
+	{
 		// temporary files instead of pipes: with pipes, a process writing more than the pipe buffer
 		// to one stream while we write or read another one blocks both sides forever
 		$stdinFile = self::createTempFile();

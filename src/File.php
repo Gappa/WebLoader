@@ -6,14 +6,15 @@ namespace WebLoader;
 
 use SplFileInfo;
 
+
 final class File
 {
 	private SplFileInfo $file;
 
 
-	/** @param array<int|string, string> $sourceFiles */
 	public function __construct(
 		string $path,
+		/** @var array<int|string, string> */
 		private array $sourceFiles,
 	) {
 		$this->file = new SplFileInfo($path);

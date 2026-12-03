@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace WebLoader\Test\Filter;
@@ -9,6 +10,7 @@ use WebLoader\DefaultOutputNamingConvention;
 use WebLoader\FileCollection;
 use WebLoader\Filter\JsMinFilter;
 
+
 class JsMinFilterTest extends TestCase
 {
 	private JsMinFilter $filter;
@@ -17,18 +19,18 @@ class JsMinFilterTest extends TestCase
 
 	protected function setUp(): void
 	{
-		$this->filter = new JsMinFilter();
+		$this->filter = new JsMinFilter;
 
 		$files = new FileCollection(__DIR__ . '/../fixtures');
 		@mkdir($outputDir = __DIR__ . '/../temp/');
-		$this->compiler = new Compiler($files, new DefaultOutputNamingConvention(), $outputDir, 'test');
+		$this->compiler = new Compiler($files, new DefaultOutputNamingConvention, $outputDir, 'test');
 	}
 
 
 	public function testMinify(): void
 	{
 		$file = __DIR__ . '/../fixtures/jsmin.js';
-		$minified = $this->filter->__invoke(
+		$minified = ($this->filter)(
 			(string) file_get_contents($file),
 			$this->compiler,
 			$file
@@ -41,7 +43,7 @@ class JsMinFilterTest extends TestCase
 	{
 		$filter = new JsMinFilter(true);
 		$file = __DIR__ . '/../fixtures/js.min.js';
-		$minified = $filter->__invoke(
+		$minified = $filter(
 			(string) file_get_contents($file),
 			$this->compiler,
 			$file

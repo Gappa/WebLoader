@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace WebLoader;
 
 use SplFileInfo;
-use Traversable;
 use WebLoader\Contract\IFileCollection;
 use WebLoader\Exception\FileNotFoundException;
+
 
 /**
  * FileCollection
@@ -23,8 +23,9 @@ class FileCollection implements IFileCollection
 	private array $watchFiles = [];
 
 
-	public function __construct(private readonly string $root)
-	{
+	public function __construct(
+		private readonly string $root,
+	) {
 	}
 
 
@@ -57,7 +58,6 @@ class FileCollection implements IFileCollection
 
 
 	/**
-	 * @param SplFileInfo|string $file
 	 * @throws FileNotFoundException
 	 */
 	public function addFile(SplFileInfo|string $file): void

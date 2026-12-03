@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace WebLoader\Filter;
 
-use WebLoader\Compiler;
 use ScssPhp\ScssPhp\Compiler as ScssCompiler;
+use WebLoader\Compiler;
+
 
 final class ScssFilter
 {
-
 	private function getCompiler(): ScssCompiler
 	{
 		return new ScssCompiler;

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace WebLoader\Test\Filter;
@@ -6,9 +7,9 @@ namespace WebLoader\Test\Filter;
 use PHPUnit\Framework\TestCase;
 use WebLoader\Filter\VariablesFilter;
 
+
 class VariablesFilterTest extends TestCase
 {
-
 	private VariablesFilter $object;
 
 

@@ -12,13 +12,13 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use WebLoader\Compiler;
 
+
 /**
  * Generate Command
  */
 #[AsCommand(name: 'webloader:generate', description: 'Generate files.')]
 class GenerateCommand extends Command
 {
-
 	/** @var Compiler[] */
 	private array $compilers = [];
 

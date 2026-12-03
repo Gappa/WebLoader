@@ -16,73 +16,18 @@ file:
 	strictTypes:
 		position: nextLine         # your code, all 47 files
 
-indentation:
-	binaryOperator: keep           # not checked: your code has `0` in 50%, `1` in 50% of 2 places
-
-braces:
-	position:
-		multilineSignature: keep   # not checked: a fix would change 5 of 48 files
-	emptyBody:
-		function: keep             # not checked: a fix would change 5 of 48 files
-
-blankLines:
-	bodyStart:
-		class: keep                # not checked: a fix would change 7 of 48 files
-	aroundMethods: keep            # not checked: a fix would change 1 of 48 files
-	afterOpeningTag: keep          # not checked: a fix would change 21 of 48 files
-	afterDeclare: keep             # not checked: a fix would change 2 of 48 files
-	beforeDeclaration: keep        # not checked: a fix would change 2 of 48 files
-
 multiline:
-	items:
-		parameter: keep            # not checked: a fix would change 4 of 48 files
-	edges:
-		parameter: keep            # not checked: a fix would change 1 of 48 files
 	trailingComma:
 		argument: optional         # your code, all 11 places
-		parameter: keep            # not checked: a fix would change 2 of 48 files
-
-spacing:
-	comment:
-		marker: keep               # not checked: a fix would change 1 of 48 files
 
 naming:
 	constant: keep                 # public API (Extension::DEFAULT_TEMP_PATH, ...), renaming is a BC break
 	enumCase: keep                 # public API (RenderMode::URL, ...), renaming is a BC break
 
-qualification:
-	class:
-		otherNamespace: keep       # not checked: a fix would change 2 of 48 files
-		currentNamespace: keep     # not checked: a fix would change 2 of 48 files
-
-imports:
-	order:
-		names: keep                # not checked: a fix would change 4 of 48 files
-	unused: keep                   # not checked: a fix would change 2 of 48 files
-
-classes:
-	members:
-		order: keep                # not checked: your code does not follow the list of the standard
-	visibility:
-		interfaceMethod: keep      # not checked: a fix would change 4 of 48 files
-	emptyParentheses:
-		instantiation: keep        # not checked: your code has `required` in 62%, `forbidden` in 38% of 21 places
-
-expressions:
-	comparison:
-		yoda: keep                 # not checked: a fix would change 1 of 48 files
-
 phpdoc:
 	annotation:
-		inlineVar: keep            # not checked: a fix would change 5 of 48 files
-		nativeTypeOnly: keep       # not checked: a fix would change 3 of 48 files
-	forbiddenAnnotations: keep     # not checked: your code does not follow the list of the standard
-	property:
-		promoted: keep             # not checked: a fix would change 2 of 48 files
-
-hygiene:
-	aliasFunctions: keep           # not checked: your code does not follow the list of the standard
-	__invokeCall: keep             # not checked: a fix would change 4 of 48 files
+		inlineVar: keep            # assert() instead of inline @var would change runtime behaviour
+	forbiddenAnnotations: keep     # @author of the original authors stays
 
 mistakes:
-	errorSuppression: keep         # not checked: a fix would change 6 of 48 files
+	errorSuppression: keep         # @ is used deliberately (cleanup, errors converted to exceptions)
