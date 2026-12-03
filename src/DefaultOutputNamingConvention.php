@@ -87,14 +87,10 @@ class DefaultOutputNamingConvention implements IOutputNamingConvention
 	/** @param array<int|string, string> $files */
 	protected function createHash(array $files, Compiler $compiler): string
 	{
-		// watch files (e.g. imported LESS/SCSS partials) change the output too, so they must change the name
+		// only the list of the files, not their modification times: those change with every deploy, even when
+		// the content does not, and browsers would download everything again; the URL has the content hash
 		$watchFiles = array_diff($compiler->getFileCollection()->getWatchFiles(), $files);
 
-		$parts = [...$files, ...$watchFiles];
-		foreach ([...$files, ...$watchFiles] as $file) {
-			$parts[] = @filemtime($file);
-		}
-
-		return substr(md5(implode('|', $parts)), 0, 12);
+		return substr(md5(implode('|', [...$files, ...$watchFiles])), 0, 12);
 	}
 }

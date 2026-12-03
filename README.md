@@ -145,13 +145,14 @@ abstract class BasePresenter extends Nette\Application\UI\Presenter
 ```
 
 ```latte
-{control css}          {* <link rel="stylesheet" type="text/css" href="/webtemp/default-5b0ef1e930d8.css?1796284499"> *}
-{control js}           {* <script defer src="/webtemp/default-7b8adc8e2075.js?1796284499"></script> *}
+{control css}          {* <link rel="stylesheet" type="text/css" href="/webtemp/default-5b0ef1e930d8.css?3f1c2a9b7d04"> *}
+{control js}           {* <script defer src="/webtemp/default-7b8adc8e2075.js?9e2d41c0a6b3"></script> *}
 {control css:inline}   {* <style>...</style> *}
 {control css:url}      {* only the URL, e.g. for <link rel="preload"> *}
 ```
 
-`createCssLoader($name, appendLastModified: false)` leaves out the `?timestamp` query. `CssLoader` also has
+The `?3f1c2a9b7d04` query is a hash of the content, so browsers download the file again only when it changes.
+`createCssLoader($name, appendLastModified: false)` leaves the query out (and with it the cache-busting). `CssLoader` also has
 `setMedia()`, `setTitle()`, `setType()` and `setAlternate()`.
 
 **A batch is printed only once per request.** When several components want the same batch (e.g. every card in a list
@@ -207,8 +208,9 @@ minification) get CSS. `CssMinFilter`, `JsMinFilter` and `VariablesFilter` work 
 Generated files
 ---------------
 
-With the DI extension the file name is `<batch>-<hash>.<css|js>`, where the hash changes with the list of files, the watch files and their
-modification times, so browsers never use an outdated cached version. A batch is regenerated when a file or a watch
+With the DI extension the file name is `<batch>-<hash>.<css|js>`, where the hash depends on the list of files and
+watch files only. The URL gets the hash of the content as its query, so a deploy that changes only the modification
+times does not make browsers download the files again. A batch is regenerated when a file or a watch
 file is newer than the generated file (`checkLastModified`), always in `debug` mode. Files are written atomically.
 
 The files imported by the filters (`LessFilter`, `ScssFilter`, or any filter calling `$compiler->addDependency()`)

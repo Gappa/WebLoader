@@ -7,6 +7,7 @@ namespace WebLoader\Test\Nette;
 use Mockery;
 use Nette\DI\Container;
 use Nette\Http\IRequest;
+use Nette\Utils\FileSystem;
 use PHPUnit\Framework\TestCase;
 use WebLoader\Compiler;
 use WebLoader\FileCollection;
@@ -60,6 +61,38 @@ class WebLoaderTest extends TestCase
 		$this->request = Mockery::mock(IRequest::class);
 		$this->assertStringContainsString('<link', $this->render('render'), 'A new request must render the batch again.');
 		$this->assertSame('', $this->render('render'));
+	}
+
+
+	public function testVersionIsContentHash(): void
+	{
+		$url = $this->renderVersioned();
+		$path = (string) $this->compiler->generate()?->getPath();
+		$this->assertSame('?' . substr(md5(FileSystem::read($path)), 0, 12), strstr($url, '?'));
+
+		// a deploy: the same content, newer files
+		touch($path, time() + 10);
+		$this->compiler->enableDebugging(); // regenerated anyway
+		$this->assertSame($url, $this->renderVersioned(), 'The same content must keep the URL, so browsers keep their cache.');
+	}
+
+
+	public function testChangedContentChangesVersion(): void
+	{
+		$url = $this->renderVersioned();
+		$this->compiler->addFilter(fn(string $code): string => $code . '/* changed */');
+		$this->compiler->enableDebugging();
+		$this->assertNotSame($url, $this->renderVersioned());
+	}
+
+
+	private function renderVersioned(): string
+	{
+		$this->request = Mockery::mock(IRequest::class); // a new request each time
+		$loader = new CssLoader($this->compiler, $this->factory, '/webtemp', true);
+		ob_start();
+		$loader->renderUrl();
+		return trim((string) ob_get_clean());
 	}
 
 

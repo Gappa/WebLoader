@@ -266,19 +266,21 @@ class Compiler
 
 		// the files imported during the last compilation (e.g. LESS/SCSS partials) invalidate the output too,
 		// so they do not have to be listed in watchFiles
-		$dependencies = $this->loadDependencies($name);
+		['dependencies' => $dependencies, 'hash' => $hash] = $this->loadMetadata($name);
 		$lastModified = $this->checkLastModified
 			? $this->getLastModified([...$watchFiles, ...$dependencies])
 			: 0;
 
 		if (!file_exists($path) || $lastModified > filemtime($path) || $this->debugging === true) {
 			$this->dependencies = [];
-			$this->writeAtomically($path, $this->getContent($files));
+			$content = $this->getContent($files);
+			$this->writeAtomically($path, $content);
 			$dependencies = array_values(array_diff(array_keys($this->dependencies), $files));
-			$this->saveDependencies($name, $dependencies);
+			$hash = File::hashContent($content);
+			$this->saveMetadata($name, $dependencies, $hash);
 		}
 
-		return new File($path, $files, $dependencies);
+		return new File($path, $files, $dependencies, $hash);
 	}
 
 
@@ -302,30 +304,42 @@ class Compiler
 
 
 	/** @param list<string> $dependencies */
-	private function saveDependencies(string $name, array $dependencies): void
+	private function saveMetadata(string $name, array $dependencies, string $hash): void
 	{
 		if ($this->metadataDir !== null) {
-			$this->writeAtomically($this->metadataDir . '/' . $name . '.json', Json::encode(['dependencies' => $dependencies]));
+			$this->writeAtomically(
+				$this->metadataDir . '/' . $name . '.json',
+				Json::encode(['dependencies' => $dependencies, 'hash' => $hash]),
+			);
 		}
 	}
 
 
-	/** @return list<string> */
-	private function loadDependencies(string $name): array
+	/** @return array{dependencies: list<string>, hash: ?string} */
+	private function loadMetadata(string $name): array
 	{
+		$empty = ['dependencies' => [], 'hash' => null];
 		$file = $this->metadataDir . '/' . $name . '.json';
 		if ($this->metadataDir === null || !is_file($file)) {
-			return [];
+			return $empty;
 		}
 
 		try {
 			$data = Json::decode(FileSystem::read($file), forceArrays: true);
 		} catch (JsonException) {
-			return []; // damaged metadata are not worth failing the request, they are written again with the next compilation
+			return $empty; // damaged metadata are not worth failing the request, they are written again with the next compilation
 		}
 
-		$dependencies = is_array($data) ? ($data['dependencies'] ?? []) : [];
-		return is_array($dependencies) ? array_values(array_filter($dependencies, is_string(...))) : [];
+		if (!is_array($data)) {
+			return $empty;
+		}
+
+		$dependencies = $data['dependencies'] ?? [];
+		$hash = $data['hash'] ?? null;
+		return [
+			'dependencies' => is_array($dependencies) ? array_values(array_filter($dependencies, is_string(...))) : [],
+			'hash' => is_string($hash) ? $hash : null,
+		];
 	}
 
 
