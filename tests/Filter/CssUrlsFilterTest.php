@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace WebLoader\Test\Filter;
@@ -8,9 +9,9 @@ use PHPUnit\Framework\TestCase;
 use WebLoader\Compiler;
 use WebLoader\Filter\CssUrlsFilter;
 
+
 class CssUrlsFilterTest extends TestCase
 {
-
 	private CssUrlsFilter $object;
 
 

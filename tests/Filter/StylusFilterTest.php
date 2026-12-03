@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace WebLoader\Test\Filter;
@@ -7,6 +8,7 @@ use Mockery;
 use PHPUnit\Framework\TestCase;
 use WebLoader\Compiler;
 use WebLoader\Filter\StylusFilter;
+
 
 class StylusFilterTest extends TestCase
 {

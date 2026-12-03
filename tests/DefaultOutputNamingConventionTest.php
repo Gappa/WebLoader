@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace WebLoader\Test;
@@ -9,6 +10,7 @@ use WebLoader\Compiler;
 use WebLoader\DefaultOutputNamingConvention;
 use WebLoader\FileCollection;
 
+
 /**
  * DefaultOutputNamingConvention test
  *
@@ -16,15 +18,15 @@ use WebLoader\FileCollection;
  */
 class DefaultOutputNamingConventionTest extends TestCase
 {
+	protected Compiler $compiler;
 
 	private DefaultOutputNamingConvention $object;
 	private FileCollection $collection;
-	protected Compiler $compiler;
 
 
 	protected function setUp(): void
 	{
-		$this->object = new DefaultOutputNamingConvention();
+		$this->object = new DefaultOutputNamingConvention;
 		$this->collection = new FileCollection(__DIR__ . '/fixtures');
 		$this->compiler = Mockery::mock(Compiler::class);
 		$this->compiler->shouldReceive('getFileCollection')->andReturn($this->collection);

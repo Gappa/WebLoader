@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace WebLoader\Test\Nette;
@@ -11,6 +12,7 @@ use WebLoader\Compiler;
 use WebLoader\Contract\IOutputNamingConvention;
 use WebLoader\FileCollection;
 use WebLoader\Nette\SymfonyConsole\GenerateCommand;
+
 
 class GenerateCommandTest extends TestCase
 {

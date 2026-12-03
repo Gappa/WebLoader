@@ -6,6 +6,7 @@ namespace WebLoader\Filter;
 
 use WebLoader\Exception\InvalidArgumentException;
 
+
 /**
  * Variables filter for WebLoader
  *
@@ -18,9 +19,10 @@ class VariablesFilter
 	private string $endVariable = '}}';
 
 
-	/** @param array<string, string> $variables */
-	public function __construct(private array $variables = [])
-	{
+	public function __construct(
+		/** @var array<string, string> */
+		private array $variables = [],
+	) {
 	}
 
 

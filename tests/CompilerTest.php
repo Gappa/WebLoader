@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace WebLoader\Test;
@@ -10,9 +11,10 @@ use TypeError;
 use WebLoader\Compiler;
 use WebLoader\Contract\IFileCollection;
 use WebLoader\Contract\IOutputNamingConvention;
+use WebLoader\Exception\FileNotFoundException;
 use WebLoader\File;
 use WebLoader\FileCollection;
-use WebLoader\Exception\FileNotFoundException;
+
 
 /**
  * CompilerTest
@@ -21,7 +23,6 @@ use WebLoader\Exception\FileNotFoundException;
  */
 class CompilerTest extends TestCase
 {
-
 	private Compiler $object;
 
 
@@ -40,7 +41,7 @@ class CompilerTest extends TestCase
 		]);
 
 		$convention = Mockery::mock(IOutputNamingConvention::class);
-		$convention->shouldReceive('getFilename')->andReturnUsing(fn($files, $compiler) => 'webloader-' . md5(join(',', $files)));
+		$convention->shouldReceive('getFilename')->andReturnUsing(fn($files, $compiler) => 'webloader-' . md5(implode(',', $files)));
 
 		$this->object = new Compiler($fileCollection, $convention, __DIR__ . '/temp', 'test');
 

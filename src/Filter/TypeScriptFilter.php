@@ -7,6 +7,7 @@ namespace WebLoader\Filter;
 use WebLoader\Compiler;
 use WebLoader\Exception\WebLoaderException;
 
+
 /**
  * TypeScript filter
  *
@@ -21,11 +22,11 @@ class TypeScriptFilter
 
 	/**
 	 * @param array<string, string> $env
-	 * @param string $target ECMAScript version of the output, see `tsc --target`
 	 */
 	public function __construct(
 		private string $bin = 'tsc',
 		array $env = [],
+		/** @var string ECMAScript version of the output, see `tsc --target` */
 		private string $target = 'ES2020',
 	) {
 		$this->env = $env + getenv(); // $_ENV is empty with the common variables_order=GPCS

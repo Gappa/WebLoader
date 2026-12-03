@@ -6,6 +6,7 @@ namespace WebLoader\Filter;
 
 use WebLoader\Compiler;
 
+
 /**
  * Less CSS filter
  *
@@ -19,8 +20,10 @@ class LessBinFilter
 
 
 	/** @param array<string, string> $env */
-	public function __construct(private string $bin = 'lessc', array $env = [])
-	{
+	public function __construct(
+		private string $bin = 'lessc',
+		array $env = [],
+	) {
 		$this->env = $env + getenv(); // $_ENV is empty with the common variables_order=GPCS
 		unset($this->env['argv'], $this->env['argc']);
 	}

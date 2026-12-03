@@ -1,10 +1,12 @@
 <?php
+
 declare(strict_types=1);
 
 namespace WebLoader;
 
 use WebLoader\Contract\IBatchCollection;
 use WebLoader\Exception\BatchAlreadyExistsException;
+
 
 class BatchCollection implements IBatchCollection
 {

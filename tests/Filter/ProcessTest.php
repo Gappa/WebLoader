@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace WebLoader\Test\Filter;
@@ -9,6 +10,7 @@ use RuntimeException;
 use WebLoader\Compiler;
 use WebLoader\Filter\LessBinFilter;
 use WebLoader\Filter\Process;
+
 
 class ProcessTest extends TestCase
 {

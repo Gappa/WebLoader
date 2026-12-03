@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace WebLoader\Test;
@@ -6,8 +7,10 @@ namespace WebLoader\Test;
 use ArrayIterator;
 use PHPUnit\Framework\TestCase;
 use SplFileInfo;
-use WebLoader\FileCollection;
 use WebLoader\Exception\FileNotFoundException;
+use WebLoader\FileCollection;
+use WebLoader\Path;
+
 
 /**
  * FileCollection test
@@ -16,7 +19,6 @@ use WebLoader\Exception\FileNotFoundException;
  */
 class FileCollectionTest extends TestCase
 {
-
 	private FileCollection $object;
 
 
@@ -128,7 +130,7 @@ class FileCollectionTest extends TestCase
 		$actual = (array) $actual;
 		foreach ((array) $expected as $key => $path) {
 			$this->assertTrue(isset($actual[$key]));
-			$this->assertEquals(\WebLoader\Path::normalize($path), \WebLoader\Path::normalize($actual[$key]));
+			$this->assertEquals(Path::normalize($path), Path::normalize($actual[$key]));
 		}
 	}
 }

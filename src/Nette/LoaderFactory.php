@@ -8,21 +8,21 @@ use Nette\DI\Container;
 use Nette\Http\IRequest;
 use WebLoader\Compiler;
 
+
 class LoaderFactory
 {
-	/** @param array<string> $tempPaths */
+	/** @var array<string, true> */
+	private array $renderedBatches = [];
+
+
 	public function __construct(
+		/** @var array<string> */
 		private array $tempPaths,
 		private string $extensionName,
 		private IRequest $httpRequest,
 		private Container $diContainer,
-	)
-	{
+	) {
 	}
-
-
-	/** @var array<string, true> */
-	private array $renderedBatches = [];
 
 
 	public function markBatchAsRendered(string $batchName): void

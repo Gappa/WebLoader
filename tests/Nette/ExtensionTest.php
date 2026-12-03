@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace WebLoader\Test\Nette;
@@ -15,6 +16,7 @@ use WebLoader\Nette\LoaderFactory;
 use WebLoader\Nette\SymfonyConsole\GenerateCommand;
 use WebLoader\Path;
 use WebLoader\Test\Nette\fixtures\AssetProviderExtension;
+
 
 class ExtensionTest extends TestCase
 {
@@ -50,7 +52,7 @@ class ExtensionTest extends TestCase
 			unlink((string) $file);
 		}
 
-		$configurator = new Configurator();
+		$configurator = new Configurator;
 		$configurator->setTempDirectory($this->tempDir);
 
 		/** @var string $file */
@@ -265,7 +267,7 @@ class ExtensionTest extends TestCase
 	{
 		$class = 'ExtensionNameServiceContainer';
 
-		$configurator = new Configurator();
+		$configurator = new Configurator;
 		$configurator->setTempDirectory($this->tempDir);
 		$configurator->addParameters(['container' => ['class' => $class]]);
 		$configurator->onCompile[] = function (Configurator $configurator, Compiler $compiler) {

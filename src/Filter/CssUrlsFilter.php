@@ -8,6 +8,7 @@ use WebLoader\Compiler;
 use WebLoader\Exception\InvalidArgumentException;
 use WebLoader\Path;
 
+
 /**
  * Absolutize urls in CSS
  *
@@ -21,7 +22,7 @@ class CssUrlsFilter
 
 	public function __construct(
 		string $docRoot,
-		protected string $basePath = '/'
+		protected string $basePath = '/',
 	) {
 		$this->docRoot = Path::normalize($docRoot);
 
