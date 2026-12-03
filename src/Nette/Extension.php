@@ -154,7 +154,7 @@ class Extension extends CompilerExtension
 				}
 
 				$this->addWebLoader($builder, $type . ucfirst($name), $batch);
-				$loaderFactoryTempPaths[strtolower($name)] = $batch['tempPath'];
+				$loaderFactoryTempPaths[$type . '.' . strtolower($name)] = $batch['tempPath'];
 
 				if (!is_dir($batch['tempDir']) || !is_writable($batch['tempDir'])) {
 					throw new CompilationException(sprintf("You must create a writable directory '%s'", $batch['tempDir']));
