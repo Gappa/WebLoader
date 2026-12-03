@@ -225,6 +225,17 @@ php bin/console webloader:generate           # generates outdated batches
 php bin/console webloader:generate --force   # regenerates all of them
 ```
 
+In the console there is no HTTP request, so filters that use its base path (`Nette\CssUrlFilter`, or your own using
+`IRequest`) get the one of the fake request. With contributte/console, set it to the real URL of the site, including
+the subdirectory and **the trailing slash**, otherwise `url()` in CSS points to the root of the domain:
+
+```neon
+console:
+	url: https://www.example.com/subdirectory/   # without the trailing slash the base path would be just "/"
+```
+
+The generated files are reused by the web, so after fixing it run `webloader:generate --force`.
+
 
 Batches from other extensions
 -----------------------------
