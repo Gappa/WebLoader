@@ -58,6 +58,8 @@ Changelog
   the source.
 - `VariablesFilter`: variables named `variables`, `startVariable` or `endVariable` work.
 - Batches from asset providers are normalized like those from the application config.
+- Tracy panel: watch files (usually the LESS/SCSS imports) count as sources and are listed separately, so the ratio
+  no longer shows the output bigger than its sources when a file imports others.
 
 ### Added
 
