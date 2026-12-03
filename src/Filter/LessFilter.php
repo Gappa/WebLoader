@@ -17,17 +17,19 @@ class LessFilter
 {
 	use SmartObject;
 
-	private function getLessParser(): Less_Parser
+	/** @param array<string, mixed> $options */
+	private function getLessParser(array $options = []): Less_Parser
 	{
-		return new Less_Parser;
+		return new Less_Parser($options);
 	}
 
 
 	public function __invoke(string $code, Compiler $loader, string $file): string
 	{
 		if (pathinfo($file, PATHINFO_EXTENSION) === 'less') {
-			$parser = $this->getLessParser();
-			$parser->parseFile($file);
+			// compile the given code, which previous file filters may have changed, not the file on disk
+			$parser = $this->getLessParser(['import_dirs' => [dirname($file) . '/' => '']]);
+			$parser->parse($code);
 			return $parser->getCss();
 		}
 

@@ -36,4 +36,17 @@ class LessFilterTest extends TestCase
 
 		$this->assertSame(file_get_contents(__DIR__ . '/../fixtures/style.less.expected'), $minified);
 	}
+
+
+	public function testCompilesGivenCode(): void
+	{
+		// e.g. the output of VariablesFilter used as a file filter before LessFilter
+		$code = "@import 'style2.less';\na { color: @textRed; width: 42px; background: url(img/x.png); }";
+		$css = $this->filter->__invoke($code, $this->compiler, __DIR__ . '/../fixtures/style.less');
+
+		$this->assertStringContainsString('width: 42px', $css, 'The given code must be compiled, not the file.');
+		$this->assertStringContainsString('color: #be2025', $css, 'Imports relative to the file must work.');
+		$this->assertStringContainsString('url(img/x.png)', $css, 'Relative URLs must stay as they are.');
+		$this->assertStringNotContainsString('div.banners', $css);
+	}
 }
