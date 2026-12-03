@@ -70,6 +70,20 @@ class WebLoaderTest extends TestCase
 	}
 
 
+	public function testRenderUrlDoesNotChangeRenderMode(): void
+	{
+		$loader = new CssLoader($this->compiler, $this->factory, '/webtemp', false);
+
+		ob_start();
+		$loader->renderUrl();
+		ob_end_clean();
+
+		ob_start();
+		$loader->render();
+		$this->assertStringContainsString('<link', (string) ob_get_clean(), 'render() must still render a link.');
+	}
+
+
 	/** Renders a new loader instance, as each component in a request has its own one */
 	private function render(string $method): string
 	{
