@@ -12,7 +12,10 @@ Changelog
   ignored `#[AsCommand]` and the command had no name.
 - The abandoned `nette/finder` dependency is dropped; `Nette\Utils\Finder` from nette/utils is used.
 - Names of the generated files change once: each batch gets its own naming convention with the batch name as
-  prefix, and watch files are part of the hash.
+  prefix, and the hash depends on the list of files and watch files, no longer on their modification times.
+- The URL query is a hash of the content instead of the modification time (`File::getContentHash()`), so a deploy
+  that only touches the files does not make browsers download them again. With `appendLastModified: false` there
+  is no cache-busting at all now, as the file name no longer changes with the modification times.
 - `LoaderFactory` no longer changes the prefix of the naming convention. A custom `namingConvention` from the
   config is used as is.
 - Asset providers (`IWebloaderAssetProvider`) may define only `css` and `js` batches; other keys throw
@@ -42,8 +45,6 @@ Changelog
   and the Tracy panel generate the same files as the web.
 - `{control css:url}` is printed every time and does not block a later `{control css}`; `renderInline()` and
   `renderUrl()` no longer change the render mode of the component.
-- When only a watch file changes (e.g. an imported LESS partial), the file name changes, so browsers do not keep
-  an outdated cached version.
 - Long-running workers (FrankenPHP, RoadRunner, Swoole): batches are rendered again in every request and URLs use
   the current request; before, nothing was rendered after the first request.
 - Generated files are written atomically, a concurrent request never reads a half-written file.

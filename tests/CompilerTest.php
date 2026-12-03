@@ -7,6 +7,7 @@ namespace WebLoader\Test;
 use Exception;
 use Mockery;
 use Nette\Utils\FileSystem;
+use Nette\Utils\Json;
 use PHPUnit\Framework\TestCase;
 use TypeError;
 use WebLoader\Compiler;
@@ -136,7 +137,19 @@ class CompilerTest extends TestCase
 		// the next request does not compile the up-to-date file, the dependencies come from the metadata
 		$next = new Compiler($this->object->getFileCollection(), $this->object->getOutputNamingConvention(), __DIR__ . '/temp', 'test');
 		$next->setMetadataDir($metadataDir);
-		$this->assertSame($expected, $next->generate()?->getDependencies());
+		$nextFile = $next->generate();
+		$this->assertNotNull($nextFile);
+		$this->assertSame($expected, $nextFile->getDependencies());
+
+		// the content hash for the URL is kept too, the file does not have to be read in the next request
+		$metadata = Json::decode(FileSystem::read($metadataDir . '/' . $file->getFileName() . '.json'), forceArrays: true);
+		$this->assertIsArray($metadata);
+		$this->assertSame($file->getContentHash(), $metadata['hash'] ?? null);
+		file_put_contents($file->getPath(), 'changed outside'); // proves the hash comes from the metadata
+		touch($file->getPath(), (int) filemtime(__DIR__ . '/fixtures/a.txt') + 100);
+		$nextFile = $next->generate();
+		$this->assertNotNull($nextFile);
+		$this->assertSame($file->getContentHash(), $nextFile->getContentHash());
 
 		$withoutMetadata = new Compiler($this->object->getFileCollection(), $this->object->getOutputNamingConvention(), __DIR__ . '/temp', 'test');
 		$this->assertSame([], $withoutMetadata->generate()?->getDependencies());

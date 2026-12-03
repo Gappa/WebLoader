@@ -39,7 +39,7 @@ class DefaultOutputNamingConventionTest extends TestCase
 	}
 
 
-	public function testWatchFileChangesName(): void
+	public function testNameDependsOnFileListOnly(): void
 	{
 		$files = [__DIR__ . DIRECTORY_SEPARATOR . 'fixtures' . DIRECTORY_SEPARATOR . 'a.txt'];
 		$watched = __DIR__ . '/temp/watched.less';
@@ -51,8 +51,8 @@ class DefaultOutputNamingConventionTest extends TestCase
 		$withWatch = $this->object->getFilename($files, $this->compiler);
 		$this->assertNotSame($name, $withWatch, 'Adding a watch file must change the name.');
 
-		touch($watched, 1_000_000_100); // e.g. an imported partial was edited
-		$this->assertNotSame($withWatch, $this->object->getFilename($files, $this->compiler), 'Changed watch file must change the name.');
+		touch($watched, 1_000_000_100); // e.g. a deploy, the URL has the content hash for the cache-busting
+		$this->assertSame($withWatch, $this->object->getFilename($files, $this->compiler), 'Modification times must not change the name.');
 	}
 
 

@@ -134,7 +134,7 @@ abstract class WebLoader extends Control
 		$path = $this->tempPath . '/' . $file->getFileName();
 
 		if ($this->appendLastModified) {
-			$path .= '?' . $file->getLastModified();
+			$path .= '?' . $file->getContentHash();
 		}
 
 		return $path;
