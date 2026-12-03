@@ -180,8 +180,7 @@ class Extension extends CompilerExtension
 
 		if (class_exists(\Symfony\Component\Console\Command\Command::class)) {
 			$builder->addDefinition($this->prefix('generateCommand'))
-				->setType(GenerateCommand::class)
-				->addTag('kdyby.console.command');
+				->setType(GenerateCommand::class);
 		}
 	}
 
