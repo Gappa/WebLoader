@@ -13,11 +13,15 @@
 					<table style="width: 100%;">
 						<thead>
 							<tr>
-								<th>{$extension|extension}</th>
-								<th style="width: 70px;">{$sizes[$group][$extension]['original']|bytes}</th> 
+								{if in_array($extension, $collapsed, true)}
+									<th><a href="#" class="tracy-toggle tracy-collapsed" data-tracy-ref="^table tbody">{$extension|extension} ({count($extensionFiles)})</a></th>
+								{else}
+									<th>{$extension|extension}</th>
+								{/if}
+								<th style="width: 70px;">{$sizes[$group][$extension]['original']|bytes}</th>
 							</tr>
 						</thead>
-						<tbody>
+						<tbody n:class="in_array($extension, $collapsed, true) ? tracy-collapsed">
 							<tr n:foreach="$extensionFiles as $file">
 								<td title="{$file['full']}">{$file['name']}</td>
 								<td>{$file['size']|bytes}</td>
