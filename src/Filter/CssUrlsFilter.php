@@ -39,8 +39,8 @@ class CssUrlsFilter
 
 	public function absolutizeUrl(string $url, string $quote, string $cssFile): string
 	{
-		// is already absolute
-		if (preg_match('/^([a-z]+:\/)?\//', $url)) {
+		// is already absolute or a fragment reference (e.g. SVG gradient url(#id))
+		if (str_starts_with($url, '#') || preg_match('/^([a-z]+:\/)?\//', $url)) {
 			return $url;
 		}
 

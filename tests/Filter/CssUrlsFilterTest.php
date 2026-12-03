@@ -3,7 +3,9 @@ declare(strict_types=1);
 
 namespace WebLoader\Test\Filter;
 
+use Mockery;
 use PHPUnit\Framework\TestCase;
+use WebLoader\Compiler;
 use WebLoader\Filter\CssUrlsFilter;
 
 class CssUrlsFilterTest extends TestCase
@@ -58,5 +60,18 @@ class CssUrlsFilterTest extends TestCase
 		$path = './../images/image.png';
 		$existingPath = __DIR__ . '/../../Compiler.php';
 		$this->assertEquals($path, $this->object->absolutizeUrl($path, '\'', $existingPath));
+	}
+
+
+	public function testFragmentIsKept(): void
+	{
+		$cssPath = __DIR__ . '/../fixtures/style.css';
+		$this->assertEquals('#gradient', $this->object->absolutizeUrl('#gradient', '', $cssPath));
+
+		$compiler = Mockery::mock(Compiler::class);
+		$this->assertEquals(
+			"a{fill:url('#gradient')} b{background:url('/fixtures/img/x.png')}",
+			($this->object)('a{fill:url(#gradient)} b{background:url(img/x.png)}', $compiler, $cssPath),
+		);
 	}
 }
