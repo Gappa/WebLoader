@@ -6,6 +6,8 @@ namespace WebLoader;
 
 use Nette\Utils\FileSystem;
 use WebLoader\Contract\IFileCollection;
+use WebLoader\Contract\IFileFilter;
+use WebLoader\Contract\IFilter;
 use WebLoader\Contract\IOutputNamingConvention;
 use WebLoader\Exception\CompilationException;
 use WebLoader\Exception\FileNotFoundException;
@@ -338,8 +340,20 @@ class Compiler
 	}
 
 
+	/**
+	 * Adds a filter of the joined content: an IFilter, or any callable with the same signature.
+	 * @param IFilter|callable(string, self): string $filter
+	 * @throws InvalidArgumentException for a filter that needs the file name (only IFileFilter)
+	 */
 	public function addFilter(callable $filter): void
 	{
+		if ($filter instanceof IFileFilter && !$filter instanceof IFilter) {
+			throw new InvalidArgumentException(sprintf(
+				'%s filters single files and needs the file name; add it as a file filter (fileFilters).',
+				$filter::class,
+			));
+		}
+
 		$this->filters[] = $filter;
 	}
 
@@ -351,6 +365,10 @@ class Compiler
 	}
 
 
+	/**
+	 * Adds a filter of each file: an IFileFilter, or any callable with the same signature.
+	 * @param IFileFilter|callable(string, self, string): string $filter
+	 */
 	public function addFileFilter(callable $filter): void
 	{
 		$this->fileFilters[] = $filter;

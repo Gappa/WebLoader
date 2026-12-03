@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WebLoader\Filter;
 
 use WebLoader\Compiler;
+use WebLoader\Contract\IFileFilter;
 use WebLoader\Exception\WebLoaderException;
 
 
@@ -14,7 +15,7 @@ use WebLoader\Exception\WebLoaderException;
  * @author Patrik Votoček
  * @license MIT
  */
-class StylusFilter
+class StylusFilter implements IFileFilter
 {
 	public bool $compress = false;
 	public bool $includeCss = false;
@@ -26,7 +27,7 @@ class StylusFilter
 	}
 
 
-	public function __invoke(string $code, Compiler $loader, ?string $file = null): string
+	public function __invoke(string $code, Compiler $compiler, ?string $file = null): string
 	{
 		$file = (string) $file;
 

@@ -26,6 +26,11 @@ Changelog
 - An invalid entry in `files` / `watchFiles` (neither a path nor `{files, in|from}`) throws `CompilationException`
   instead of being silently ignored.
 - A filter that does not return a string throws `CompilationException` naming the filter, instead of a `TypeError`.
+- `Compiler::addFilter()` (`filters` in the config) rejects filters that only filter single files and need the file
+  name (`LessFilter`, `ScssFilter`, `CssUrlsFilter`, ...); they failed or did nothing there before. Use them in
+  `fileFilters`.
+- The second parameter of the built-in filters is named `$compiler` (some had `$loader`), matters only for calls
+  with named arguments.
 
 ### Fixed
 
@@ -53,6 +58,8 @@ Changelog
 ### Added
 
 - `webloader:generate --force` regenerates all batches.
+- Optional interfaces `Contract\IFilter` and `Contract\IFileFilter`, implemented by the built-in filters; any callable
+  still works.
 - `Compiler::isDebugging()`.
 
 ### Development

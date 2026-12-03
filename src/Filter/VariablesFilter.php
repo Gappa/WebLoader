@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace WebLoader\Filter;
 
+use WebLoader\Compiler;
+use WebLoader\Contract\IFileFilter;
+use WebLoader\Contract\IFilter;
 use WebLoader\Exception\InvalidArgumentException;
 
 
@@ -13,7 +16,7 @@ use WebLoader\Exception\InvalidArgumentException;
  * @author Jan Marek
  * @license MIT
  */
-class VariablesFilter
+class VariablesFilter implements IFilter, IFileFilter
 {
 	private string $startVariable = '{{$';
 	private string $endVariable = '}}';
@@ -34,7 +37,7 @@ class VariablesFilter
 	}
 
 
-	public function __invoke(string $code): string
+	public function __invoke(string $code, ?Compiler $compiler = null, ?string $file = null): string
 	{
 		$start = $this->startVariable;
 		$end = $this->endVariable;

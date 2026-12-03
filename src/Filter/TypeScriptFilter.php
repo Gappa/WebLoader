@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WebLoader\Filter;
 
 use WebLoader\Compiler;
+use WebLoader\Contract\IFileFilter;
 use WebLoader\Exception\WebLoaderException;
 
 
@@ -14,7 +15,7 @@ use WebLoader\Exception\WebLoaderException;
  * @author Jan Tvrdík
  * @license MIT
  */
-class TypeScriptFilter
+class TypeScriptFilter implements IFileFilter
 {
 	/** @var array<string, string> */
 	private array $env;

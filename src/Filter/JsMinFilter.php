@@ -6,9 +6,11 @@ namespace WebLoader\Filter;
 
 use JShrink\Minifier;
 use WebLoader\Compiler;
+use WebLoader\Contract\IFileFilter;
+use WebLoader\Contract\IFilter;
 
 
-readonly class JsMinFilter
+readonly class JsMinFilter implements IFilter, IFileFilter
 {
 	public function __construct(
 		private bool $ignoreMinified = false,

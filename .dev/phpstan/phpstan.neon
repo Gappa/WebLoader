@@ -12,11 +12,10 @@ parameters:
 
 	ignoreErrors:
 		-
-			message: '#Parameter \#1 \$filter of method WebLoader\\Compiler::addFilter\(\) expects callable\(\): mixed, 4 given\.#'
+			# tests of the runtime checks pass invalid filters on purpose
+			message: '#^Parameter \#1 \$filter of method WebLoader\\Compiler::add(File)?Filter\(\) expects callable\(.+\): string, (4|Closure\(string\): (null|42)) given\.$#'
 			path: %currentWorkingDirectory%/tests/CompilerTest.php
-		-
-			message: '#Parameter \#1 \$filter of method WebLoader\\Compiler::addFileFilter\(\) expects callable\(\): mixed, 4 given\.#'
-			path: %currentWorkingDirectory%/tests/CompilerTest.php
+			count: 4
 		-
 			message: '#Access to an undefined property WebLoader\\Filter\\VariablesFilter::\$bar\.#'
 			path: %currentWorkingDirectory%/tests/Filter/VariablesFilterTest.php

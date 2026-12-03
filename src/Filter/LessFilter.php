@@ -7,6 +7,7 @@ namespace WebLoader\Filter;
 use Less_Parser;
 use Nette\SmartObject;
 use WebLoader\Compiler;
+use WebLoader\Contract\IFileFilter;
 
 
 /**
@@ -15,7 +16,7 @@ use WebLoader\Compiler;
  * @author Jan Marek
  * @license MIT
  */
-class LessFilter
+class LessFilter implements IFileFilter
 {
 	use SmartObject;
 
@@ -26,7 +27,7 @@ class LessFilter
 	}
 
 
-	public function __invoke(string $code, Compiler $loader, string $file): string
+	public function __invoke(string $code, Compiler $compiler, string $file): string
 	{
 		if (pathinfo($file, PATHINFO_EXTENSION) === 'less') {
 			// compile the given code, which previous file filters may have changed, not the file on disk
