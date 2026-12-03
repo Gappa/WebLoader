@@ -82,6 +82,12 @@ class Compiler
 	}
 
 
+	public function isDebugging(): bool
+	{
+		return $this->debugging;
+	}
+
+
 	public function getNonce(): ?string
 	{
 		return $this->nonce ?? $this->getGlobalNonce();
