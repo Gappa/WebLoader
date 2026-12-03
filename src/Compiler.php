@@ -184,7 +184,11 @@ class Compiler
 
 		/** @var string $file */
 		foreach ($files as $file) {
-			$modified = max($modified, filemtime((string) realpath($file)));
+			// a deleted watch file is skipped; a missing source file fails later in loadFile()
+			$mtime = is_file($file) ? filemtime($file) : false;
+			if ($mtime !== false) {
+				$modified = max($modified, $mtime);
+			}
 		}
 
 		return (int) $modified;
@@ -265,7 +269,10 @@ class Compiler
 
 	protected function loadFile(string $file): string
 	{
-		$content = file_get_contents($file);
+		$content = is_file($file) ? @file_get_contents($file) : false; // @ - converted to exception below
+		if ($content === false) {
+			throw new FileNotFoundException("Unable to read file '$file'.");
+		}
 
 		foreach ($this->fileFilters as $filter) {
 			$content = $filter($content, $this, $file);

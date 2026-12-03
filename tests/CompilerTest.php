@@ -73,6 +73,30 @@ class CompilerTest extends TestCase
 	}
 
 
+	public function testDeletedWatchFileIsSkipped(): void
+	{
+		$this->assertSame(
+			filemtime(__DIR__ . '/fixtures/a.txt'),
+			$this->object->getLastModified([__DIR__ . '/fixtures/a.txt', __DIR__ . '/temp/deleted-watch-file.less']),
+		);
+	}
+
+
+	public function testMissingSourceFileThrows(): void
+	{
+		$source = __DIR__ . '/temp/webloader-source.txt';
+		file_put_contents($source, 'x');
+		$files = new FileCollection(__DIR__ . '/temp');
+		$files->addFile($source);
+		$this->object->setFileCollection($files);
+		unlink($source); // deleted after the collection was built, e.g. during a deploy
+
+		$this->expectException(FileNotFoundException::class);
+		$this->expectExceptionMessage("Unable to read file '$source'.");
+		$this->object->generate();
+	}
+
+
 	public function testSetOutDir(): void
 	{
 		$this->expectException(FileNotFoundException::class);
