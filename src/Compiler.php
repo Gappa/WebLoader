@@ -38,6 +38,7 @@ class Compiler
 	private bool $debugging = false;
 	private bool $async = false;
 	private bool $defer = false;
+	private bool $module = false;
 	private bool $absoluteUrl = false;
 	private ?string $nonce = null;
 	private ?string $metadataDir = null;
@@ -154,6 +155,22 @@ class Compiler
 	public function setDefer(bool $defer): self
 	{
 		$this->defer = $defer;
+		return $this;
+	}
+
+
+	/**
+	 * Whether the JavaScript is an ES module, printed as <script type="module">.
+	 */
+	public function isModule(): bool
+	{
+		return $this->module;
+	}
+
+
+	public function setModule(bool $module): self
+	{
+		$this->module = $module;
 		return $this;
 	}
 

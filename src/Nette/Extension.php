@@ -41,6 +41,7 @@ use WebLoader\Nette\SymfonyConsole\GenerateCommand;
  *     fileFilters: array<mixed>,
  *     async: bool,
  *     defer: bool,
+ *     module: bool,
  *     nonce: ?string,
  *     absoluteUrl: bool,
  *     namingConvention: string,
@@ -78,6 +79,7 @@ class Extension extends CompilerExtension
 		$tempPath = $useDefaults ? self::DEFAULT_TEMP_PATH : null;
 		$async = $useDefaults ? false : null;
 		$defer = $useDefaults ? false : null;
+		$module = $useDefaults ? false : null;
 		$absoluteUrl = $useDefaults ? false : null;
 		$namingConvention = $useDefaults
 			? ('@' . $this->prefix('jsNamingConvention'))
@@ -95,6 +97,7 @@ class Extension extends CompilerExtension
 			'fileFilters' => Expect::array(),
 			'async' => Expect::bool($async),
 			'defer' => Expect::bool($defer),
+			'module' => Expect::bool($module),
 			'nonce' => Expect::string()->nullable(),
 			'absoluteUrl' => Expect::bool($absoluteUrl),
 			'namingConvention' => Expect::string($namingConvention),
@@ -111,6 +114,7 @@ class Extension extends CompilerExtension
 		$tempPath = $useDefaults ? self::DEFAULT_TEMP_PATH : null;
 		$async = $useDefaults ? false : null;
 		$defer = $useDefaults ? false : null;
+		$module = $useDefaults ? false : null;
 		$absoluteUrl = $useDefaults ? false : null;
 		$namingConvention = $useDefaults
 			? ('@' . $this->prefix('cssNamingConvention'))
@@ -128,6 +132,7 @@ class Extension extends CompilerExtension
 			'fileFilters' => Expect::array(),
 			'async' => Expect::bool($async),
 			'defer' => Expect::bool($defer),
+			'module' => Expect::bool($module),
 			'nonce' => Expect::string()->nullable(),
 			'absoluteUrl' => Expect::bool($absoluteUrl),
 			'namingConvention' => Expect::string($namingConvention),
@@ -245,6 +250,7 @@ class Extension extends CompilerExtension
 		$compiler
 			->addSetup('setAsync', [$config['async']])
 			->addSetup('setDefer', [$config['defer']])
+			->addSetup('setModule', [$config['module']])
 			->addSetup('setNonce', [$config['nonce']])
 			->addSetup('setAbsoluteUrl', [$config['absoluteUrl']]);
 

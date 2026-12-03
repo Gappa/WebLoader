@@ -148,6 +148,19 @@ class ExtensionTest extends TestCase
 	}
 
 
+	public function testModule(): void
+	{
+		$this->prepareContainer([$this->fixturesDir . '/extension.neon']);
+		$this->assertFalse($this->getCompiler('jsDefault')->isModule());
+
+		$this->prepareContainer([
+			$this->fixturesDir . '/extension.neon',
+			$this->fixturesDir . '/extensionModuleTrue.neon',
+		]);
+		$this->assertTrue($this->getCompiler('jsDefault')->isModule());
+	}
+
+
 	public function testAbsoluteUrlOn(): void
 	{
 		$this->prepareContainer([

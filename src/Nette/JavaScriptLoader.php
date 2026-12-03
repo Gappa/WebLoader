@@ -19,9 +19,10 @@ class JavaScriptLoader extends WebLoader
 {
 	public function getElement(File $file): Html
 	{
-		$el = Html::el('script');
+		$el = $this->createElement();
 		$el->setAttribute('async', $this->getCompiler()->isAsync());
-		$el->setAttribute('defer', $this->getCompiler()->isDefer());
+		// a module is always deferred, the attribute would only be noise
+		$el->setAttribute('defer', $this->getCompiler()->isDefer() && !$this->getCompiler()->isModule());
 		$el->setAttribute('nonce', $this->getCompiler()->getNonce());
 		$el->setAttribute('src', $this->getGeneratedFilePath($file));
 
@@ -31,10 +32,16 @@ class JavaScriptLoader extends WebLoader
 
 	public function getInlineElement(File $file): Html
 	{
-		$el = Html::el('script');
+		$el = $this->createElement();
 		$el->setAttribute('nonce', $this->getCompiler()->getNonce());
 		$el->setHtml(FileSystem::read($file->getPath()));
 
 		return $el;
+	}
+
+
+	private function createElement(): Html
+	{
+		return Html::el('script', ['type' => $this->getCompiler()->isModule() ? 'module' : null]);
 	}
 }

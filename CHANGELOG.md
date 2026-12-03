@@ -68,6 +68,7 @@ Changelog
 - Optional interfaces `Contract\IFilter` and `Contract\IFileFilter`, implemented by the built-in filters; any callable
   still works.
 - `Compiler::isDebugging()`.
+- `module: true` in a JS batch prints `<script type="module">` (also inline), for ES modules.
 - The files imported by the filters (LESS/SCSS imports) regenerate the batch when they change, they no longer have to
   be listed in `watchFiles`. Note that the Finder masks in `watchFiles` are evaluated when the DI container is built,
   so a partial added later was not watched before the container was rebuilt.
